@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOSTUDYLA | Create Account</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            font-family: 'DM Sans', sans-serif;
+            color: #f8fafc;
+            background:
+                radial-gradient(circle at 15% 20%, #5425a533, transparent 35%),
+                radial-gradient(circle at 85% 80%, #087eaa22, transparent 35%),
+                #080b18;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 430px;
+            padding: 42px 35px;
+            border: 1px solid #ffffff18;
+            border-radius: 22px;
+            background: linear-gradient(145deg, #171b32, #101426);
+            box-shadow: 0 25px 80px #00000066;
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .brand h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 34px;
+            font-weight: 700;
+            letter-spacing: -1.5px;
+            background: linear-gradient(90deg, #a78bfa, #67e8f9);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .brand p {
+            color: #929bb5;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 23px;
+            margin-bottom: 7px;
+        }
+
+        .welcome p {
+            color: #929bb5;
+            font-size: 13px;
+        }
+
+        .message {
+            padding: 11px 13px;
+            margin-bottom: 12px;
+            border-radius: 9px;
+            background: #ef44441a;
+            border: 1px solid #ef444444;
+            color: #fca5a5;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .form-group {
+            margin-bottom: 17px;
+        }
+
+        label {
+            display: block;
+            color: #cbd5e1;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid #ffffff1c;
+            border-radius: 10px;
+            outline: none;
+            background: #0b1022;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        input::placeholder {
+            color: #64708b;
+        }
+
+        input:focus {
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px #8b5cf622;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 8px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #7c3aed, #6366f1);
+            color: white;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px #7c3aed55;
+        }
+
+        .login-link {
+            margin-top: 25px;
+            text-align: center;
+            color: #929bb5;
+            font-size: 13px;
+        }
+
+        a {
+            color: #a78bfa;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        a:hover {
+            color: #67e8f9;
+        }
+
+        .footer {
+            margin-top: 25px;
+            text-align: center;
+            color: #58627c;
+            font-size: 11px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 32px 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <div class="brand">
+            <h1>LOSTUDYLA</h1>
+            <p>Your personal student productivity space</p>
+        </div>
+
+        <div class="welcome">
+            <h2>Create your account</h2>
+            <p>Start organizing your studies and building better habits.</p>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="Enter your full name"
+                    autocomplete="name"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email address"
+                    autocomplete="email"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Create Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Create a password"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required>
+            </div>
+
+            <button type="submit">Create Account →</button>
+
+        </form>
+
+        <div class="login-link">
+            Already have an account?
+            <a href="{{ url_for('login') }}">Login here</a>
+        </div>
+
+        <div class="footer">
+            © 2026 LOSTUDYLA. Built for better learning.
+        </div>
+
+    </div>
+</body>
+</html>

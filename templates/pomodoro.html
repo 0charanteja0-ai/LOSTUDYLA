@@ -1,0 +1,651 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOSTUDYLA | Focus Timer</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(110, 75, 230, 0.16), transparent 45%),
+                #090d1b;
+            color: #f1f3ff;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            padding: 35px 25px 50px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 65px;
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 25px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            color: #ffffff;
+        }
+
+        .logo span {
+            color: #9475ff;
+        }
+
+        .back {
+            text-decoration: none;
+            color: #a8b0cc;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 11px 17px;
+            border: 1px solid #252d49;
+            border-radius: 10px;
+            transition: 0.2s;
+        }
+
+        .back:hover {
+            color: white;
+            border-color: #8668f7;
+            background: rgba(134, 104, 247, 0.10);
+        }
+
+        .heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            color: #a58aff;
+            background: rgba(139, 105, 255, 0.10);
+            border: 1px solid rgba(139, 105, 255, 0.20);
+            padding: 7px 14px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-bottom: 17px;
+        }
+
+        .heading h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(28px, 5vw, 40px);
+            letter-spacing: -1.5px;
+            margin-bottom: 12px;
+        }
+
+        .heading p {
+            color: #8993b0;
+            font-size: 14px;
+        }
+
+        .timer-card {
+            position: relative;
+            overflow: hidden;
+            max-width: 760px;
+            margin: auto;
+            padding: 55px 25px 40px;
+            text-align: center;
+            border-radius: 24px;
+            border: 1px solid #252c49;
+            background: linear-gradient(
+                145deg,
+                rgba(27, 34, 62, 0.96),
+                rgba(17, 23, 43, 0.98)
+            );
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+        }
+
+        .timer-card::before {
+            content: "";
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            top: -210px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #7955f5;
+            filter: blur(110px);
+            opacity: 0.22;
+            pointer-events: none;
+        }
+
+        .mode {
+            position: relative;
+            display: inline-block;
+            padding: 9px 19px;
+            background: rgba(143, 112, 255, 0.13);
+            color: #b8a4ff;
+            border: 1px solid rgba(143, 112, 255, 0.25);
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+
+        .timer {
+            position: relative;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(70px, 13vw, 112px);
+            font-weight: 700;
+            letter-spacing: 3px;
+            line-height: 1.1;
+            color: #ffffff;
+            margin-bottom: 35px;
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 45px rgba(139, 105, 255, 0.16);
+        }
+
+        .timer-actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        button {
+            font-family: 'DM Sans', sans-serif;
+            border: none;
+            cursor: pointer;
+            padding: 13px 26px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.2s ease;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        button:not(:disabled):hover {
+            transform: translateY(-2px);
+        }
+
+        .start {
+            background: linear-gradient(135deg, #8865ff, #6545e9);
+            color: white;
+            box-shadow: 0 8px 22px rgba(117, 82, 245, 0.25);
+        }
+
+        .start:hover {
+            box-shadow: 0 10px 28px rgba(117, 82, 245, 0.4);
+        }
+
+        .pause {
+            background: #293451;
+            color: #c4cced;
+            border: 1px solid #394566;
+        }
+
+        .reset {
+            background: #202a40;
+            color: #aeb8d4;
+            border: 1px solid #303b56;
+        }
+
+        .mode-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 32px;
+        }
+
+        .mode-buttons button {
+            background: #1b2540;
+            color: #9da9c8;
+            border: 1px solid #303b59;
+            padding: 11px 19px;
+            font-size: 12px;
+        }
+
+        .mode-buttons button.active {
+            background: rgba(132, 102, 255, 0.17);
+            color: #c2b2ff;
+            border-color: #8061f2;
+        }
+
+        .save-status {
+            min-height: 22px;
+            margin-top: 24px;
+            font-size: 12px;
+            color: #55dca4;
+        }
+
+        .save-status.error {
+            color: #ff8585;
+        }
+
+        .section-label {
+            color: #8d98b8;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin: 35px 0 15px;
+        }
+
+        .session-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 17px;
+            max-width: 760px;
+            margin: auto;
+        }
+
+        .info-card {
+            background: linear-gradient(145deg, #171f39, #121a30);
+            border: 1px solid #252f4d;
+            padding: 25px;
+            border-radius: 17px;
+        }
+
+        .info-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 17px;
+        }
+
+        .info-card p {
+            color: #929dbb;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .info-icon {
+            width: 35px;
+            height: 35px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: rgba(139, 105, 255, 0.13);
+            color: #aa91ff;
+            font-size: 17px;
+        }
+
+        .info-card h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 29px;
+            color: #ffffff;
+        }
+
+        .info-card h2 span {
+            color: #a48aff;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .tip {
+            max-width: 650px;
+            margin: 32px auto 0;
+            text-align: center;
+            color: #7985a5;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 550px) {
+            .container {
+                padding: 25px 15px 40px;
+            }
+
+            .header {
+                margin-bottom: 45px;
+            }
+
+            .logo {
+                font-size: 21px;
+            }
+
+            .back {
+                font-size: 11px;
+                padding: 9px 11px;
+            }
+
+            .timer-card {
+                padding: 40px 15px 30px;
+            }
+
+            .session-info {
+                grid-template-columns: 1fr;
+            }
+
+            .timer-actions button {
+                padding: 12px 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header class="header">
+        <div class="logo">
+            LO<span>STUDYLA</span>
+        </div>
+
+        <a href="{{ url_for('dashboard') }}" class="back">
+            ← Back to Dashboard
+        </a>
+    </header>
+
+    <section class="heading">
+        <div class="eyebrow">FOCUS • CONSISTENCY • PROGRESS</div>
+
+        <h1>Pomodoro Focus Timer</h1>
+
+        <p>
+            Stay focused, take breaks and make progress.
+        </p>
+    </section>
+
+    <section class="timer-card">
+
+        <div class="mode" id="modeLabel">
+            Focus Time
+        </div>
+
+        <div class="timer" id="timer">
+            25:00
+        </div>
+
+        <div class="timer-actions">
+
+            <button class="start" id="startButton">
+                ▶ Start
+            </button>
+
+            <button class="pause" id="pauseButton">
+                Ⅱ Pause
+            </button>
+
+            <button class="reset" id="resetButton">
+                ↻ Reset
+            </button>
+
+        </div>
+
+        <div class="mode-buttons">
+
+            <button class="active" id="focusButton">
+                Focus 25 min
+            </button>
+
+            <button id="breakButton">
+                Short Break 5 min
+            </button>
+
+        </div>
+
+        <p class="save-status" id="saveStatus" aria-live="polite"></p>
+
+    </section>
+
+    <div class="section-label">
+        YOUR FOCUS STATISTICS
+    </div>
+
+    <section class="session-info">
+
+        <div class="info-card">
+            <div class="info-top">
+                <p>Completed Focus Sessions</p>
+                <div class="info-icon">✓</div>
+            </div>
+
+            <h2 id="completedCount">0</h2>
+        </div>
+
+        <div class="info-card">
+            <div class="info-top">
+                <p>Focus Time Completed</p>
+                <div class="info-icon">◷</div>
+            </div>
+
+            <h2 id="focusMinutes">0 <span>min</span></h2>
+        </div>
+
+    </section>
+
+    <p class="tip">
+        ✦ Put away distractions and concentrate on one task at a time.
+        Take a short break when your focus session finishes.
+    </p>
+
+</div>
+
+<script>
+    const timerDisplay = document.getElementById("timer");
+    const modeLabel = document.getElementById("modeLabel");
+
+    const startButton = document.getElementById("startButton");
+    const pauseButton = document.getElementById("pauseButton");
+    const resetButton = document.getElementById("resetButton");
+
+    const focusButton = document.getElementById("focusButton");
+    const breakButton = document.getElementById("breakButton");
+
+    const completedCountDisplay =
+        document.getElementById("completedCount");
+
+    const focusMinutesDisplay =
+        document.getElementById("focusMinutes");
+
+    const saveStatus = document.getElementById("saveStatus");
+
+    const FOCUS_SECONDS = 25 * 60;
+    const BREAK_SECONDS = 5 * 60;
+
+    let currentMode = "focus";
+    let remainingSeconds = FOCUS_SECONDS;
+    let timerInterval = null;
+    let savingSession = false;
+
+    let completedSessions = 0;
+    let completedFocusMinutes = 0;
+
+    function updateDisplay() {
+        const minutes = Math.floor(remainingSeconds / 60);
+        const seconds = remainingSeconds % 60;
+
+        timerDisplay.textContent =
+            String(minutes).padStart(2, "0") + ":" +
+            String(seconds).padStart(2, "0");
+
+        document.title =
+            timerDisplay.textContent + " | LOSTUDYLA";
+    }
+
+    function updateModeButtons() {
+        focusButton.classList.toggle(
+            "active",
+            currentMode === "focus"
+        );
+
+        breakButton.classList.toggle(
+            "active",
+            currentMode === "break"
+        );
+
+        modeLabel.textContent =
+            currentMode === "focus"
+                ? "Focus Time"
+                : "Short Break";
+    }
+
+    function stopTimer() {
+        if (timerInterval !== null) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+    }
+
+    function resetTimer() {
+        stopTimer();
+
+        remainingSeconds =
+            currentMode === "focus"
+                ? FOCUS_SECONDS
+                : BREAK_SECONDS;
+
+        updateDisplay();
+    }
+
+    async function saveCompletedFocusSession() {
+        if (savingSession) {
+            return;
+        }
+
+        savingSession = true;
+        saveStatus.classList.remove("error");
+        saveStatus.textContent = "Saving your completed focus session...";
+
+        try {
+            const response = await fetch(
+                "{{ url_for('save_pomodoro') }}",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        duration_minutes: 25
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Could not save the session."
+                );
+            }
+
+            completedSessions++;
+            completedFocusMinutes += 25;
+
+            completedCountDisplay.textContent =
+                completedSessions;
+
+            focusMinutesDisplay.textContent =
+                completedFocusMinutes + " min";
+
+            saveStatus.textContent =
+                "✓ Focus session saved successfully!";
+
+            alert(
+                "Focus session completed and saved! Take a short break."
+            );
+
+        } catch (error) {
+            saveStatus.classList.add("error");
+            saveStatus.textContent =
+                "Unable to save this session. " + error.message;
+
+            alert(
+                "Your focus session finished, but saving failed. " +
+                "Please check your connection and try again."
+            );
+
+        } finally {
+            savingSession = false;
+        }
+    }
+
+    function startTimer() {
+        if (timerInterval !== null || savingSession) {
+            return;
+        }
+
+        if (remainingSeconds <= 0) {
+            resetTimer();
+        }
+
+        timerInterval = setInterval(() => {
+            if (remainingSeconds > 0) {
+                remainingSeconds--;
+                updateDisplay();
+            }
+
+            if (remainingSeconds === 0) {
+                stopTimer();
+
+                if (currentMode === "focus") {
+                    saveCompletedFocusSession();
+                } else {
+                    alert(
+                        "Break completed! You can start another focus session."
+                    );
+                }
+            }
+
+        }, 1000);
+    }
+
+    function pauseTimer() {
+        stopTimer();
+    }
+
+    function setMode(mode) {
+        stopTimer();
+
+        currentMode = mode;
+
+        remainingSeconds =
+            mode === "focus"
+                ? FOCUS_SECONDS
+                : BREAK_SECONDS;
+
+        saveStatus.textContent = "";
+        saveStatus.classList.remove("error");
+
+        updateModeButtons();
+        updateDisplay();
+    }
+
+    startButton.addEventListener("click", startTimer);
+
+    pauseButton.addEventListener("click", pauseTimer);
+
+    resetButton.addEventListener("click", resetTimer);
+
+    focusButton.addEventListener("click", () => {
+        setMode("focus");
+    });
+
+    breakButton.addEventListener("click", () => {
+        setMode("break");
+    });
+
+    updateModeButtons();
+    updateDisplay();
+</script>
+
+</body>
+</html>

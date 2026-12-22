@@ -1,0 +1,851 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOSTUDYLA | Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #0b1020;
+            --sidebar: #0e1427;
+            --surface: #141c32;
+            --surface-2: #19233c;
+            --border: rgba(148, 163, 184, .13);
+            --text: #f1f5ff;
+            --muted: #8995b1;
+            --purple: #9274ff;
+            --cyan: #42d9e8;
+            --green: #36d6a0;
+            --orange: #ffb86b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background:
+                radial-gradient(ellipse at 75% 0%, rgba(101, 75, 210, .13), transparent 35%),
+                var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+        }
+
+        a { text-decoration: none; }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 255px;
+            background: rgba(14, 20, 39, .96);
+            border-right: 1px solid var(--border);
+            padding: 30px 19px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 25px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            padding: 0 12px;
+            margin-bottom: 48px;
+        }
+
+        .logo span { color: var(--purple); }
+
+        .brand-caption {
+            color: #65718f;
+            font-size: 10px;
+            letter-spacing: 2px;
+            padding: 0 12px;
+            margin-top: -38px;
+            margin-bottom: 38px;
+        }
+
+        .nav-title {
+            color: #65718f;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.7px;
+            margin: 20px 12px 12px;
+        }
+
+        .sidebar a {
+            color: #a8b2cc;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            border-radius: 11px;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: .25s ease;
+        }
+
+        .sidebar a:hover {
+            color: white;
+            background: rgba(146, 116, 255, .10);
+            transform: translateX(3px);
+        }
+
+        .sidebar a.active {
+            color: white;
+            background: linear-gradient(110deg, rgba(146,116,255,.25), rgba(66,217,232,.08));
+            border: 1px solid rgba(146,116,255,.20);
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 25px;
+        }
+
+        /* MAIN */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 36px 42px;
+            max-width: 1700px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .eyebrow {
+            color: var(--cyan);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 9px;
+        }
+
+        .topbar h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(25px, 3vw, 34px);
+            letter-spacing: -1.2px;
+        }
+
+        .welcome {
+            color: var(--muted);
+            margin-top: 8px;
+            font-size: 13px;
+        }
+
+        .date {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 13px 18px;
+            border-radius: 12px;
+            color: #c2cbe0;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        /* CARDS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 17px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #19233d, #131b30);
+            border: 1px solid var(--border);
+            padding: 23px;
+            border-radius: 17px;
+            transition: .25s ease;
+        }
+
+        .stat-card:hover,
+        .panel:hover {
+            border-color: rgba(146,116,255,.3);
+        }
+
+        .stat-card::after {
+            content: "";
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            right: -35px;
+            top: -35px;
+            background: var(--glow);
+            filter: blur(35px);
+            opacity: .28;
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 19px;
+        }
+
+        .stat-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            background: rgba(255,255,255,.06);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            font-size: 17px;
+        }
+
+        .stat-card p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 9px;
+        }
+
+        .stat-card h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 31px;
+            letter-spacing: -1px;
+        }
+
+        .stat-card small {
+            display: block;
+            color: #74819e;
+            font-size: 11px;
+            margin-top: 8px;
+        }
+
+        .blue { --glow: #637dff; }
+        .green { --glow: #36d6a0; }
+        .orange { --glow: #ffb86b; }
+        .purple { --glow: #9274ff; }
+
+        /* PANELS */
+
+        .panel {
+            background: linear-gradient(145deg, rgba(25,35,60,.95), rgba(19,27,47,.97));
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            padding: 25px;
+            margin-bottom: 22px;
+            min-width: 0;
+            transition: border-color .25s ease;
+        }
+
+        .panel h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 17px;
+            letter-spacing: -.3px;
+        }
+
+        .panel-subtitle {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 7px;
+            margin-bottom: 24px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        /* PRODUCTIVITY */
+
+        .productivity-grid,
+        .pomodoro-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 13px;
+        }
+
+        .productivity-card,
+        .pomodoro-card {
+            background: rgba(9,15,31,.48);
+            border: 1px solid var(--border);
+            padding: 19px;
+            border-radius: 13px;
+        }
+
+        .productivity-card p,
+        .pomodoro-card p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 13px;
+        }
+
+        .productivity-card h2,
+        .pomodoro-card h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            color: #c1b3ff;
+            font-size: 25px;
+        }
+
+        .pomodoro-card h2 { color: var(--cyan); }
+
+        .goal-text {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 13px;
+        }
+
+        .progress-track {
+            height: 9px;
+            background: #27324c;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 13px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #9274ff, #42d9e8);
+            border-radius: 20px;
+        }
+
+        /* CHART */
+
+        .chart {
+            height: 190px;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            border-bottom: 1px solid var(--border);
+            padding: 0 5px;
+            gap: 12px;
+        }
+
+        .chart-column {
+            height: 100%;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .bar {
+            width: 65%;
+            max-width: 38px;
+            min-height: 5px;
+            background: linear-gradient(180deg, #a18aff, #6950d9);
+            border-radius: 7px 7px 2px 2px;
+            box-shadow: 0 0 15px rgba(146,116,255,.12);
+        }
+
+        .bar.today {
+            background: linear-gradient(180deg, #55e7c0, #1eaa88);
+        }
+
+        .study-chart .bar {
+            background: linear-gradient(180deg, #55d9ed, #397bd9);
+        }
+
+        .study-chart .bar.today {
+            background: linear-gradient(180deg, #55e7c0, #1eaa88);
+        }
+
+        .chart-column span {
+            color: var(--muted);
+            font-size: 10px;
+            margin-bottom: 8px;
+        }
+
+        .chart-count {
+            color: #d4d9eb !important;
+            font-size: 10px !important;
+        }
+
+        /* LISTS */
+
+        .assignment-item,
+        .session-item {
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .assignment-item:last-child,
+        .session-item:last-child {
+            border-bottom: none;
+        }
+
+        .assignment-item h3,
+        .session-item h3 {
+            font-size: 13px;
+            font-weight: 600;
+            color: #e7ebfa;
+            margin-bottom: 7px;
+        }
+
+        .assignment-item p,
+        .session-item p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .time-label,
+        .completed-label {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 7px;
+            font-size: 10px;
+            margin-top: 8px;
+        }
+
+        .time-label {
+            background: rgba(146,116,255,.13);
+            color: #c4b5fd;
+            border: 1px solid rgba(146,116,255,.17);
+        }
+
+        .completed-label {
+            background: rgba(54,214,160,.12);
+            color: #5de6b7;
+            border: 1px solid rgba(54,214,160,.15);
+        }
+
+        .empty {
+            color: var(--muted);
+            font-size: 12px;
+            padding: 16px 0;
+        }
+
+        /* BUTTONS */
+
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            background: linear-gradient(110deg, #7959e8, #9274ff);
+            color: white;
+            padding: 12px 17px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 600;
+            transition: .2s ease;
+            border: 1px solid rgba(255,255,255,.08);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 22px rgba(121,89,232,.22);
+        }
+
+        .action-btn.secondary {
+            background: rgba(146,116,255,.10);
+            color: #c9bbff;
+            border: 1px solid rgba(146,116,255,.20);
+        }
+
+        .message {
+            background: rgba(54,214,160,.10);
+            color: #6ce8bc;
+            border: 1px solid rgba(54,214,160,.18);
+            padding: 13px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 12px;
+        }
+
+        .section-label {
+            color: var(--cyan);
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            margin-bottom: 13px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1100px) {
+            .main { padding: 28px 24px; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .content-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 700px) {
+            .layout { flex-direction: column; }
+
+            .sidebar {
+                width: 100%;
+                padding: 18px;
+            }
+
+            .logo {
+                margin-bottom: 35px;
+            }
+
+            .brand-caption { margin-bottom: 20px; }
+
+            .nav-title { margin-top: 13px; }
+
+            .sidebar a {
+                display: inline-flex;
+                padding: 10px;
+                margin-right: 3px;
+                font-size: 11px;
+            }
+
+            .sidebar-bottom { margin-top: 5px; }
+
+            .main { padding: 22px 15px; }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .stats { gap: 10px; }
+
+            .stat-card { padding: 16px; }
+
+            .stat-card h2 { font-size: 25px; }
+
+            .productivity-grid,
+            .pomodoro-grid { grid-template-columns: 1fr; }
+
+            .panel { padding: 19px; }
+
+            .chart { gap: 5px; }
+        }
+
+        @media (max-width: 380px) {
+            .stat-card h2 { font-size: 21px; }
+            .stat-card { padding: 12px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="logo">LO<span>STUDYLA</span></div>
+        <div class="brand-caption">YOUR STUDY SPACE</div>
+
+        <p class="nav-title">WORKSPACE</p>
+
+        <a href="{{ url_for('dashboard') }}" class="active">
+            <span class="nav-icon">▦</span> Dashboard
+        </a>
+
+        <a href="{{ url_for('assignments') }}">
+            <span class="nav-icon">▤</span> Assignments
+        </a>
+
+        <a href="{{ url_for('schedule') }}">
+            <span class="nav-icon">▦</span> Study Schedule
+        </a>
+
+        <a href="{{ url_for('pomodoro') }}">
+            <span class="nav-icon">◷</span> Pomodoro Timer
+        </a>
+
+        <div class="sidebar-bottom">
+            <p class="nav-title">ACCOUNT</p>
+
+            <a href="{{ url_for('logout') }}">
+                <span class="nav-icon">↪</span> Logout
+            </a>
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            <div>
+                <div class="eyebrow">YOUR PERSONAL WORKSPACE</div>
+                <h1>Welcome back, {{ user_name }} 👋</h1>
+                <p class="welcome">A little progress every day adds up. Let's make today count.</p>
+            </div>
+
+            <div class="date">
+                ◷ &nbsp; {{ weekly_productivity[0]['day'] }} – {{ weekly_productivity[6]['day'] }}
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="section-label">OVERVIEW</div>
+
+        <section class="stats">
+
+            <div class="stat-card blue">
+                <div class="stat-top">
+                    <p>Total Assignments</p>
+                    <div class="stat-icon">▤</div>
+                </div>
+                <h2>{{ total }}</h2>
+                <small>All your assignments</small>
+            </div>
+
+            <div class="stat-card green">
+                <div class="stat-top">
+                    <p>Completed</p>
+                    <div class="stat-icon">✓</div>
+                </div>
+                <h2>{{ completed }}</h2>
+                <small>Successfully completed</small>
+            </div>
+
+            <div class="stat-card orange">
+                <div class="stat-top">
+                    <p>Pending</p>
+                    <div class="stat-icon">◷</div>
+                </div>
+                <h2>{{ pending }}</h2>
+                <small>Waiting for completion</small>
+            </div>
+
+            <div class="stat-card purple">
+                <div class="stat-top">
+                    <p>Productivity</p>
+                    <div class="stat-icon">↗</div>
+                </div>
+                <h2>{{ productivity }}%</h2>
+                <small>Assignment completion rate</small>
+            </div>
+
+        </section>
+
+        <section class="panel">
+            <div class="section-label">YOUR PERFORMANCE</div>
+            <h2>Study Productivity</h2>
+            <p class="panel-subtitle">Your completed study session statistics</p>
+
+            <div class="productivity-grid">
+
+                <div class="productivity-card">
+                    <p>Today's Study Time</p>
+                    <h2>{{ today_study_minutes // 60 }}h {{ today_study_minutes % 60 }}m</h2>
+                </div>
+
+                <div class="productivity-card">
+                    <p>Total Study Time</p>
+                    <h2>{{ total_study_minutes // 60 }}h {{ total_study_minutes % 60 }}m</h2>
+                </div>
+
+                <div class="productivity-card">
+                    <p>Completed Sessions</p>
+                    <h2>{{ completed_session_count }}</h2>
+                </div>
+
+            </div>
+
+            {% set goal_percentage = (today_study_minutes / 300 * 100)|int %}
+
+            <p class="goal-text">Daily study goal: 5 hours</p>
+
+            <div class="progress-track">
+                <div class="progress-fill"
+                     style="width: {{ [goal_percentage, 100]|min }}%;">
+                </div>
+            </div>
+
+            <p class="goal-text">
+                {{ [goal_percentage, 100]|min }}% of your daily study goal completed
+            </p>
+        </section>
+
+        <section class="panel">
+            <div class="section-label">FOCUS TRACKER</div>
+            <h2>Pomodoro Focus Statistics</h2>
+            <p class="panel-subtitle">Your focus session overview</p>
+
+            <div class="pomodoro-grid">
+
+                <div class="pomodoro-card">
+                    <p>Total Focus Sessions</p>
+                    <h2>{{ pomodoro_total|default(0) }}</h2>
+                </div>
+
+                <div class="pomodoro-card">
+                    <p>Total Focus Time</p>
+                    {% set focus_minutes = pomodoro_total_minutes|default(0) %}
+                    <h2>{{ focus_minutes // 60 }}h {{ focus_minutes % 60 }}m</h2>
+                </div>
+
+                <div class="pomodoro-card">
+                    <p>Today's Focus Sessions</p>
+                    <h2>{{ pomodoro_today|default(0) }}</h2>
+                </div>
+
+            </div>
+
+            <div class="quick-actions">
+                <a href="{{ url_for('pomodoro') }}" class="action-btn">
+                    ◷ &nbsp; Start Focus Session
+                </a>
+            </div>
+        </section>
+
+        <div class="content-grid">
+
+            <div class="panel">
+                <div class="section-label">ASSIGNMENT ANALYTICS</div>
+                <h2>Weekly Productivity</h2>
+                <p class="panel-subtitle">Assignments completed each day</p>
+
+                <div class="chart">
+                    {% for item in weekly_productivity %}
+                        <div class="chart-column">
+                            <span class="chart-count">{{ item['count'] }}</span>
+
+                            {% if item['is_today'] %}
+                                <div class="bar today" style="height: {{ item['height'] }}%;"></div>
+                            {% else %}
+                                <div class="bar" style="height: {{ item['height'] }}%;"></div>
+                            {% endif %}
+
+                            <span>{{ item['day'] }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="section-label">STAY ON TRACK</div>
+                <h2>Upcoming Deadlines</h2>
+                <p class="panel-subtitle">Your next pending assignments</p>
+
+                {% if upcoming_assignments %}
+                    {% for item in upcoming_assignments %}
+                        <div class="assignment-item">
+                            <h3>{{ item['title'] }}</h3>
+                            <p>{{ item['subject'] }} · Deadline: {{ item['deadline'] }}</p>
+                            <p>Priority: {{ item['priority'] }}</p>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="empty">No upcoming assignments. Great work!</p>
+                {% endif %}
+            </div>
+
+        </div>
+
+        <section class="panel">
+            <div class="section-label">STUDY ANALYTICS</div>
+            <h2>Weekly Study Hours</h2>
+            <p class="panel-subtitle">Your completed study time throughout the week</p>
+
+            <div class="chart study-chart">
+                {% for item in weekly_study %}
+                    <div class="chart-column">
+                        <span class="chart-count">{{ (item['minutes'] / 60)|round(1) }}h</span>
+
+                        {% if item['is_today'] %}
+                            <div class="bar today" style="height: {{ item['height'] }}%;"></div>
+                        {% else %}
+                            <div class="bar" style="height: {{ item['height'] }}%;"></div>
+                        {% endif %}
+
+                        <span>{{ item['day'] }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="section-label">TODAY'S PLAN</div>
+            <h2>Today's Study Sessions</h2>
+            <p class="panel-subtitle">Your planned study activities for today</p>
+
+            {% if today_sessions %}
+                {% for item in today_sessions %}
+                    <div class="session-item">
+                        <h3>{{ item['subject'] }}</h3>
+
+                        <span class="time-label">
+                            {{ item['start_time'] }} – {{ item['end_time'] }}
+                        </span>
+
+                        {% if item['completed'] == 1 %}
+                            <span class="completed-label">✓ Completed</span>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty">No study sessions scheduled for today. Add a session to plan your day!</p>
+            {% endif %}
+
+            <div class="quick-actions">
+                <a href="{{ url_for('schedule') }}" class="action-btn secondary">
+                    Manage Study Schedule →
+                </a>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="section-label">GET THINGS DONE</div>
+            <h2>Quick Actions</h2>
+            <p class="panel-subtitle">Your essential academic tools, all in one place.</p>
+
+            <div class="quick-actions">
+                <a href="{{ url_for('assignments') }}" class="action-btn">
+                    + Add Assignment
+                </a>
+
+                <a href="{{ url_for('schedule') }}" class="action-btn secondary">
+                    + Add Study Session
+                </a>
+
+                <a href="{{ url_for('pomodoro') }}" class="action-btn secondary">
+                    ◷ Start Pomodoro
+                </a>
+            </div>
+        </section>
+
+    </main>
+</div>
+</body>
+</html>

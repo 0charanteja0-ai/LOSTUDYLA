@@ -1,0 +1,507 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOSTUDYLA | Study Schedule</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: #f1f5f9;
+            background:
+                radial-gradient(circle at 80% 0%, #312e81 0, transparent 32%),
+                #090e1d;
+        }
+
+        header {
+            min-height: 76px;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ffffff12;
+            background: #0c1325dd;
+            backdrop-filter: blur(15px);
+        }
+
+        header h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            margin: 0;
+            font-size: 23px;
+            letter-spacing: -1px;
+        }
+
+        .brand-icon {
+            color: #a78bfa;
+        }
+
+        header a {
+            color: #c4b5fd;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        header a:hover {
+            color: white;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 45px auto;
+            padding: 0 22px 60px;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        h1 {
+            font-size: clamp(28px, 4vw, 38px);
+            letter-spacing: -1.5px;
+            margin: 0;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            margin: 9px 0 28px;
+            font-size: 14px;
+        }
+
+        .card {
+            background: linear-gradient(145deg, #151e33, #10182a);
+            border: 1px solid #ffffff12;
+            padding: 27px;
+            border-radius: 18px;
+            margin-bottom: 25px;
+            box-shadow: 0 15px 40px #00000020;
+        }
+
+        .card h2 {
+            font-size: 20px;
+            margin: 0 0 8px;
+        }
+
+        .card-description {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 23px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .form-group {
+            min-width: 0;
+        }
+
+        label {
+            display: block;
+            color: #cbd5e1;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            background: #0c1426;
+            color: #f1f5f9;
+            border: 1px solid #334155;
+            border-radius: 9px;
+            outline: none;
+            font-size: 14px;
+            transition: 0.2s ease;
+        }
+
+        input:focus {
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px #8b5cf625;
+        }
+
+        button, .edit {
+            border: none;
+            padding: 11px 16px;
+            border-radius: 9px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-block;
+            transition: 0.2s ease;
+        }
+
+        button:hover, .edit:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.12);
+        }
+
+        .primary {
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            color: white;
+            box-shadow: 0 5px 18px #7c3aed35;
+        }
+
+        .complete {
+            background: #123c32;
+            color: #6ee7b7;
+            border: 1px solid #10b98135;
+        }
+
+        .undo {
+            background: #26334a;
+            color: #cbd5e1;
+            border: 1px solid #ffffff12;
+        }
+
+        .delete {
+            background: #421f30;
+            color: #fda4af;
+            border: 1px solid #fb718535;
+        }
+
+        .edit {
+            background: #26334a;
+            color: #c4b5fd;
+            border: 1px solid #8b5cf635;
+        }
+
+        .session {
+            background: #0d1729;
+            border: 1px solid #ffffff12;
+            padding: 21px;
+            border-radius: 14px;
+            margin-top: 14px;
+            transition: 0.2s ease;
+        }
+
+        .session:hover {
+            border-color: #8b5cf655;
+            transform: translateY(-2px);
+        }
+
+        .session.done {
+            border-color: #10b98145;
+            background: linear-gradient(145deg, #102b2b, #0d1729);
+        }
+
+        .session-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .session h3 {
+            margin: 0 0 10px;
+            font-size: 18px;
+            overflow-wrap: anywhere;
+        }
+
+        .session p {
+            color: #94a3b8;
+            font-size: 13px;
+            margin: 6px 0;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            background: #493719;
+            color: #fbbf24;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .done .status {
+            background: #123c32;
+            color: #6ee7b7;
+        }
+
+        .actions {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .message {
+            background: #172b50;
+            border: 1px solid #3b82f655;
+            padding: 13px 16px;
+            border-radius: 10px;
+            color: #bfdbfe;
+            margin-bottom: 20px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 45px 20px;
+            color: #94a3b8;
+        }
+
+        .empty-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .count {
+            color: #c4b5fd;
+            background: #312e81;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 4px;
+            color: #c4b5fd;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .back:hover {
+            color: white;
+        }
+
+        @media(max-width: 650px) {
+            .container {
+                margin-top: 28px;
+                padding: 0 15px 40px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions form {
+                flex: 1;
+            }
+
+            .actions button {
+                width: 100%;
+            }
+
+            .actions .edit {
+                flex: 1;
+                text-align: center;
+            }
+
+            header {
+                padding: 17px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2><span class="brand-icon">✦</span> LOSTUDYLA</h2>
+    <a href="{{ url_for('dashboard') }}">← Dashboard</a>
+</header>
+
+<div class="container">
+
+    <h1>Study Schedule</h1>
+
+    <p class="subtitle">
+        Plan your study sessions, build consistency and achieve your goals.
+    </p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="card">
+
+        <h2>＋ Create Study Session</h2>
+
+        <p class="card-description">
+            Schedule your next focused learning session.
+        </p>
+
+        <form method="POST" action="{{ url_for('schedule') }}">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Subject</label>
+                    <input
+                        type="text"
+                        name="subject"
+                        placeholder="Example: Java Programming"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Study Date</label>
+                    <input
+                        type="date"
+                        name="study_date"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Start Time</label>
+                    <input
+                        type="time"
+                        name="start_time"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>End Time</label>
+                    <input
+                        type="time"
+                        name="end_time"
+                        required
+                    >
+                </div>
+
+            </div>
+
+            <button type="submit" class="primary" style="margin-top:22px;">
+                + Add Study Session
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="card">
+
+        <div class="section-heading">
+            <h2>Your Study Sessions</h2>
+            <span class="count">{{ sessions|length }} TOTAL</span>
+        </div>
+
+        {% if sessions %}
+
+            {% for item in sessions %}
+
+                <div class="session {% if item['completed'] == 1 %}done{% endif %}">
+
+                    <div class="session-top">
+
+                        <div>
+                            <h3>{{ item['subject'] }}</h3>
+
+                            <p>
+                                <strong>Date:</strong>
+                                {{ item['study_date'] }}
+                            </p>
+
+                            <p>
+                                <strong>Time:</strong>
+                                {{ item['start_time'] }}
+                                – {{ item['end_time'] }}
+                            </p>
+                        </div>
+
+                        <div>
+                            {% if item['completed'] == 1 %}
+                                <span class="status">✓ Completed</span>
+                            {% else %}
+                                <span class="status">● Pending</span>
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                    <div class="actions">
+
+                        <form method="POST"
+                              action="{{ url_for('toggle_session', session_id=item['id']) }}">
+
+                            {% if item['completed'] == 1 %}
+                                <button type="submit" class="undo">
+                                    ↶ Undo Completion
+                                </button>
+                            {% else %}
+                                <button type="submit" class="complete">
+                                    ✓ Mark Completed
+                                </button>
+                            {% endif %}
+
+                        </form>
+
+                        <a class="edit"
+                           href="{{ url_for('edit_session', session_id=item['id']) }}">
+                            ✎ Edit
+                        </a>
+
+                        <form method="POST"
+                              action="{{ url_for('delete_session', session_id=item['id']) }}"
+                              onsubmit="return confirm('Are you sure you want to delete this study session?');">
+
+                            <button type="submit" class="delete">
+                                Delete
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty">
+                <div class="empty-icon">📅</div>
+                <h3>No study sessions yet!</h3>
+                <p>Create your first study session above.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <a class="back" href="{{ url_for('dashboard') }}">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

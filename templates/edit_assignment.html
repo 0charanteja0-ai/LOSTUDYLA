@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOSTUDYLA | Edit Assignment</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: #f1f5f9;
+            background:
+                radial-gradient(circle at 80% 0%, #312e81 0, transparent 32%),
+                #090e1d;
+        }
+
+        header {
+            min-height: 76px;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ffffff12;
+            background: #0c1325dd;
+            backdrop-filter: blur(15px);
+        }
+
+        header h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            margin: 0;
+            font-size: 23px;
+            letter-spacing: -1px;
+        }
+
+        .brand-icon {
+            color: #a78bfa;
+        }
+
+        header a {
+            color: #c4b5fd;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        header a:hover {
+            color: white;
+        }
+
+        .container {
+            max-width: 620px;
+            margin: 65px auto;
+            padding: 0 20px;
+        }
+
+        .form-card {
+            background: linear-gradient(145deg, #151e33, #10182a);
+            border: 1px solid #ffffff15;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 20px 55px #00000035;
+        }
+
+        .icon {
+            width: 52px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            background: #312e81;
+            color: #c4b5fd;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 29px;
+            letter-spacing: -1px;
+            margin: 0;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 14px;
+            margin: 9px 0 28px;
+            line-height: 1.6;
+        }
+
+        label {
+            display: block;
+            margin-top: 20px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            background: #0c1426;
+            color: #f1f5f9;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            outline: none;
+            font-size: 14px;
+            transition: 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px #8b5cf625;
+        }
+
+        button, .cancel {
+            padding: 13px 20px;
+            border-radius: 9px;
+            border: none;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.2s ease;
+        }
+
+        button:hover, .cancel:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.12);
+        }
+
+        .save {
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            color: white;
+            box-shadow: 0 5px 18px #7c3aed35;
+        }
+
+        .cancel {
+            background: #26334a;
+            color: #cbd5e1;
+            border: 1px solid #ffffff12;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        @media(max-width: 550px) {
+            .container {
+                margin: 35px auto;
+            }
+
+            .form-card {
+                padding: 24px 20px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+
+            .actions button, .actions a {
+                flex: 1;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2><span class="brand-icon">✦</span> LOSTUDYLA</h2>
+    <a href="{{ url_for('assignments') }}">← Assignments</a>
+</header>
+
+<main class="container">
+
+    <section class="form-card">
+
+        <div class="icon">✎</div>
+
+        <h1>Edit Assignment</h1>
+
+        <p class="subtitle">
+            Update your assignment details and keep your academic tasks organized.
+        </p>
+
+        <form method="POST">
+
+            <label>Assignment Title</label>
+            <input
+                type="text"
+                name="title"
+                value="{{ item['title'] }}"
+                placeholder="Enter assignment title"
+                required
+            >
+
+            <label>Subject</label>
+            <input
+                type="text"
+                name="subject"
+                value="{{ item['subject'] }}"
+                placeholder="Enter subject"
+                required
+            >
+
+            <label>Deadline</label>
+            <input
+                type="date"
+                name="deadline"
+                value="{{ item['deadline'] }}"
+                required
+            >
+
+            <label>Priority Level</label>
+            <select name="priority">
+                <option value="Low" {% if item['priority'] == 'Low' %}selected{% endif %}>
+                    Low Priority
+                </option>
+
+                <option value="Medium" {% if item['priority'] == 'Medium' %}selected{% endif %}>
+                    Medium Priority
+                </option>
+
+                <option value="High" {% if item['priority'] == 'High' %}selected{% endif %}>
+                    High Priority
+                </option>
+            </select>
+
+            <div class="actions">
+
+                <button type="submit" class="save">
+                    ✓ Save Changes
+                </button>
+
+                <a href="{{ url_for('assignments') }}" class="cancel">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,668 @@
+
+from flask import (
+    Flask, render_template, request,
+    redirect, url_for, session, flash, jsonify
+)
+
+from werkzeug.security import generate_password_hash, check_password_hash
+from database import create_tables, get_db_connection
+from datetime import date, timedelta, datetime
+import sqlite3
+
+
+app = Flask(__name__)
+app.secret_key = "studyflow_development_secret_key_2026"
+
+create_tables()
+
+
+def login_required():
+    return "user_id" in session
+
+
+def session_minutes(start_time, end_time):
+    start = datetime.strptime(start_time, "%H:%M")
+    end = datetime.strptime(end_time, "%H:%M")
+    return int((end - start).total_seconds() / 60)
+
+
+@app.route("/")
+def home():
+    if login_required():
+        return redirect(url_for("dashboard"))
+    return redirect(url_for("login"))
+
+
+@app.route("/signup", methods=["GET", "POST"])
+def signup():
+    if request.method == "POST":
+        name = request.form["name"].strip()
+        email = request.form["email"].strip().lower()
+        password = request.form["password"]
+
+        if not name or not email or not password:
+            flash("Please fill in all fields.")
+            return redirect(url_for("signup"))
+
+        conn = get_db_connection()
+
+        try:
+            conn.execute(
+                """INSERT INTO users (name, email, password)
+                   VALUES (?, ?, ?)""",
+                (name, email, generate_password_hash(password))
+            )
+            conn.commit()
+            flash("Account created successfully! Please log in.")
+            return redirect(url_for("login"))
+
+        except sqlite3.IntegrityError:
+            flash("This email is already registered.")
+
+        finally:
+            conn.close()
+
+    return render_template("signup.html")
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        email = request.form["email"].strip().lower()
+        password = request.form["password"]
+
+        conn = get_db_connection()
+        user = conn.execute(
+            "SELECT * FROM users WHERE email = ?",
+            (email,)
+        ).fetchone()
+        conn.close()
+
+        if user and check_password_hash(user["password"], password):
+            session.clear()
+            session["user_id"] = user["id"]
+            session["user_name"] = user["name"]
+            return redirect(url_for("dashboard"))
+
+        flash("Invalid email or password.")
+
+    return render_template("login.html")
+
+
+# DASHBOARD
+
+@app.route("/dashboard")
+def dashboard():
+    if not login_required():
+        return redirect(url_for("login"))
+
+    user_id = session["user_id"]
+    conn = get_db_connection()
+
+    total = conn.execute(
+        """SELECT COUNT(*) FROM assignments
+           WHERE user_id = ?""",
+        (user_id,)
+    ).fetchone()[0]
+
+    completed = conn.execute(
+        """SELECT COUNT(*) FROM assignments
+           WHERE user_id = ? AND status = 'Completed'""",
+        (user_id,)
+    ).fetchone()[0]
+
+    pending = conn.execute(
+        """SELECT COUNT(*) FROM assignments
+           WHERE user_id = ? AND status = 'Pending'""",
+        (user_id,)
+    ).fetchone()[0]
+
+    productivity = round(completed / total * 100) if total else 0
+
+    upcoming_assignments = conn.execute(
+        """SELECT * FROM assignments
+           WHERE user_id = ? AND status != 'Completed'
+           ORDER BY deadline ASC LIMIT 5""",
+        (user_id,)
+    ).fetchall()
+
+    today = date.today()
+    today_string = today.isoformat()
+
+    today_sessions = conn.execute(
+        """SELECT * FROM study_schedule
+           WHERE user_id = ? AND study_date = ?
+           ORDER BY start_time ASC""",
+        (user_id, today_string)
+    ).fetchall()
+
+    today_study_minutes = sum(
+        session_minutes(item["start_time"], item["end_time"])
+        for item in today_sessions
+        if item["completed"] == 1
+    )
+
+    completed_sessions = conn.execute(
+        """SELECT start_time, end_time FROM study_schedule
+           WHERE user_id = ? AND completed = 1""",
+        (user_id,)
+    ).fetchall()
+
+    total_study_minutes = sum(
+        session_minutes(item["start_time"], item["end_time"])
+        for item in completed_sessions
+    )
+
+    completed_session_count = len(completed_sessions)
+
+    # POMODORO STATISTICS
+
+    pomodoro_total = conn.execute(
+        """SELECT COUNT(*) FROM pomodoro_sessions
+           WHERE user_id = ?""",
+        (user_id,)
+    ).fetchone()[0]
+
+    pomodoro_total_minutes = conn.execute(
+        """SELECT COALESCE(SUM(duration_minutes), 0)
+           FROM pomodoro_sessions
+           WHERE user_id = ?""",
+        (user_id,)
+    ).fetchone()[0]
+
+    pomodoro_today = conn.execute(
+        """SELECT COUNT(*) FROM pomodoro_sessions
+           WHERE user_id = ?
+           AND date(completed_at) = ?""",
+        (user_id, today_string)
+    ).fetchone()[0]
+
+    monday = today - timedelta(days=today.weekday())
+    weekly_productivity = []
+
+    for day_number in range(7):
+        current_day = monday + timedelta(days=day_number)
+
+        day_count = conn.execute(
+            """SELECT COUNT(*) FROM assignments
+               WHERE user_id = ?
+               AND status = 'Completed'
+               AND completed_at = ?""",
+            (user_id, current_day.isoformat())
+        ).fetchone()[0]
+
+        weekly_productivity.append({
+            "day": current_day.strftime("%a"),
+            "count": day_count,
+            "is_today": current_day == today
+        })
+
+    maximum = max(
+        (item["count"] for item in weekly_productivity),
+        default=0
+    )
+
+    for item in weekly_productivity:
+        item["height"] = (
+            max(5, round(item["count"] / maximum * 100))
+            if maximum else 5
+        )
+
+    weekly_study = []
+
+    for day_number in range(7):
+        current_day = monday + timedelta(days=day_number)
+
+        day_sessions = conn.execute(
+            """SELECT start_time, end_time FROM study_schedule
+               WHERE user_id = ?
+               AND study_date = ?
+               AND completed = 1""",
+            (user_id, current_day.isoformat())
+        ).fetchall()
+
+        minutes = sum(
+            session_minutes(item["start_time"], item["end_time"])
+            for item in day_sessions
+        )
+
+        weekly_study.append({
+            "day": current_day.strftime("%a"),
+            "minutes": minutes,
+            "is_today": current_day == today
+        })
+
+    maximum_study = max(
+        (item["minutes"] for item in weekly_study),
+        default=0
+    )
+
+    for item in weekly_study:
+        item["height"] = (
+            max(5, round(item["minutes"] / maximum_study * 100))
+            if maximum_study else 5
+        )
+
+    conn.close()
+
+    return render_template(
+        "dashboard.html",
+        user_name=session["user_name"],
+        total=total,
+        completed=completed,
+        pending=pending,
+        productivity=productivity,
+        upcoming_assignments=upcoming_assignments,
+        weekly_productivity=weekly_productivity,
+        weekly_study=weekly_study,
+        today_sessions=today_sessions,
+        today_study_minutes=today_study_minutes,
+        total_study_minutes=total_study_minutes,
+        completed_session_count=completed_session_count,
+        pomodoro_total=pomodoro_total,
+        pomodoro_total_minutes=pomodoro_total_minutes,
+        pomodoro_today=pomodoro_today
+    )
+
+
+# POMODORO TIMER
+
+@app.route("/pomodoro")
+def pomodoro():
+    if not login_required():
+        return redirect(url_for("login"))
+
+    return render_template(
+        "pomodoro.html",
+        user_name=session["user_name"]
+    )
+
+
+@app.route("/save-pomodoro", methods=["POST"])
+def save_pomodoro():
+    if not login_required():
+        return jsonify({
+            "success": False,
+            "message": "Please log in again."
+        }), 401
+
+    data = request.get_json(silent=True) or {}
+
+    # Only accept the standard completed 25-minute focus session.
+    duration = data.get("duration_minutes")
+
+    if duration != 25:
+        return jsonify({
+            "success": False,
+            "message": "Invalid focus session duration."
+        }), 400
+
+    conn = get_db_connection()
+
+    conn.execute(
+        """INSERT INTO pomodoro_sessions
+           (user_id, duration_minutes, completed_at)
+           VALUES (?, ?, ?)""",
+        (
+            session["user_id"],
+            25,
+            datetime.now().isoformat(timespec="seconds")
+        )
+    )
+
+    conn.commit()
+    conn.close()
+
+    return jsonify({
+        "success": True,
+        "message": "Pomodoro session saved successfully."
+    })
+
+
+# ASSIGNMENTS
+
+@app.route("/assignments", methods=["GET", "POST"])
+def assignments():
+    if not login_required():
+        return redirect(url_for("login"))
+
+    user_id = session["user_id"]
+    conn = get_db_connection()
+
+    if request.method == "POST":
+        title = request.form["title"].strip()
+        subject = request.form["subject"].strip()
+        deadline = request.form["deadline"]
+        priority = request.form["priority"]
+
+        if not title or not subject or not deadline:
+            conn.close()
+            flash("Please fill in all assignment fields.")
+            return redirect(url_for("assignments"))
+
+        if priority not in ["Low", "Medium", "High"]:
+            priority = "Medium"
+
+        conn.execute(
+            """INSERT INTO assignments
+               (user_id, title, subject, deadline, priority, status)
+               VALUES (?, ?, ?, ?, ?, 'Pending')""",
+            (user_id, title, subject, deadline, priority)
+        )
+
+        conn.commit()
+        conn.close()
+
+        flash("Assignment added successfully!")
+        return redirect(url_for("assignments"))
+
+    all_assignments = conn.execute(
+        """SELECT * FROM assignments
+           WHERE user_id = ?
+           ORDER BY deadline ASC""",
+        (user_id,)
+    ).fetchall()
+
+    conn.close()
+
+    return render_template(
+        "assignments.html",
+        assignments=all_assignments
+    )
+
+
+@app.route("/edit-assignment/<int:assignment_id>", methods=["GET", "POST"])
+def edit_assignment(assignment_id):
+    if not login_required():
+        return redirect(url_for("login"))
+
+    user_id = session["user_id"]
+    conn = get_db_connection()
+
+    item = conn.execute(
+        """SELECT * FROM assignments
+           WHERE id = ? AND user_id = ?""",
+        (assignment_id, user_id)
+    ).fetchone()
+
+    if item is None:
+        conn.close()
+        flash("Assignment not found.")
+        return redirect(url_for("assignments"))
+
+    if request.method == "POST":
+        title = request.form["title"].strip()
+        subject = request.form["subject"].strip()
+        deadline = request.form["deadline"]
+        priority = request.form["priority"]
+
+        if not title or not subject or not deadline:
+            conn.close()
+            flash("Please fill in all fields.")
+            return redirect(
+                url_for("edit_assignment", assignment_id=assignment_id)
+            )
+
+        if priority not in ["Low", "Medium", "High"]:
+            priority = "Medium"
+
+        conn.execute(
+            """UPDATE assignments
+               SET title = ?, subject = ?, deadline = ?, priority = ?
+               WHERE id = ? AND user_id = ?""",
+            (title, subject, deadline, priority, assignment_id, user_id)
+        )
+
+        conn.commit()
+        conn.close()
+
+        flash("Assignment updated successfully!")
+        return redirect(url_for("assignments"))
+
+    conn.close()
+    return render_template("edit_assignment.html", item=item)
+
+
+@app.route("/toggle-assignment/<int:assignment_id>", methods=["POST"])
+def toggle_assignment(assignment_id):
+    if not login_required():
+        return redirect(url_for("login"))
+
+    user_id = session["user_id"]
+    conn = get_db_connection()
+
+    item = conn.execute(
+        """SELECT status FROM assignments
+           WHERE id = ? AND user_id = ?""",
+        (assignment_id, user_id)
+    ).fetchone()
+
+    if item:
+        if item["status"] == "Completed":
+            new_status = "Pending"
+            completed_at = None
+        else:
+            new_status = "Completed"
+            completed_at = date.today().isoformat()
+
+        conn.execute(
+            """UPDATE assignments
+               SET status = ?, completed_at = ?
+               WHERE id = ? AND user_id = ?""",
+            (new_status, completed_at, assignment_id, user_id)
+        )
+        conn.commit()
+
+    conn.close()
+    return redirect(url_for("assignments"))
+
+
+@app.route("/delete-assignment/<int:assignment_id>", methods=["POST"])
+def delete_assignment(assignment_id):
+    if not login_required():
+        return redirect(url_for("login"))
+
+    conn = get_db_connection()
+
+    conn.execute(
+        """DELETE FROM assignments
+           WHERE id = ? AND user_id = ?""",
+        (assignment_id, session["user_id"])
+    )
+
+    conn.commit()
+    conn.close()
+
+    flash("Assignment deleted successfully!")
+    return redirect(url_for("assignments"))
+
+
+# STUDY SCHEDULE
+
+@app.route("/schedule", methods=["GET", "POST"])
+def schedule():
+    if not login_required():
+        return redirect(url_for("login"))
+
+    user_id = session["user_id"]
+    conn = get_db_connection()
+
+    if request.method == "POST":
+        subject = request.form["subject"].strip()
+        study_date = request.form["study_date"]
+        start_time = request.form["start_time"]
+        end_time = request.form["end_time"]
+
+        if not all([subject, study_date, start_time, end_time]):
+            conn.close()
+            flash("Please fill in all schedule fields.")
+            return redirect(url_for("schedule"))
+
+        if start_time >= end_time:
+            conn.close()
+            flash("End time must be later than start time.")
+            return redirect(url_for("schedule"))
+
+        conn.execute(
+            """INSERT INTO study_schedule
+               (user_id, subject, study_date, start_time, end_time)
+               VALUES (?, ?, ?, ?, ?)""",
+            (user_id, subject, study_date, start_time, end_time)
+        )
+
+        conn.commit()
+        conn.close()
+
+        flash("Study session added successfully!")
+        return redirect(url_for("schedule"))
+
+    sessions = conn.execute(
+        """SELECT * FROM study_schedule
+           WHERE user_id = ?
+           ORDER BY study_date ASC, start_time ASC""",
+        (user_id,)
+    ).fetchall()
+
+    conn.close()
+
+    return render_template("schedule.html", sessions=sessions)
+
+
+@app.route("/toggle-session/<int:session_id>", methods=["POST"])
+def toggle_session(session_id):
+    if not login_required():
+        return redirect(url_for("login"))
+
+    user_id = session["user_id"]
+    conn = get_db_connection()
+
+    item = conn.execute(
+        """SELECT completed FROM study_schedule
+           WHERE id = ? AND user_id = ?""",
+        (session_id, user_id)
+    ).fetchone()
+
+    if item is None:
+        conn.close()
+        flash("Study session not found.")
+        return redirect(url_for("schedule"))
+
+    if item["completed"] == 1:
+        conn.execute(
+            """UPDATE study_schedule
+               SET completed = 0, completed_at = NULL
+               WHERE id = ? AND user_id = ?""",
+            (session_id, user_id)
+        )
+        flash("Study session marked as not completed.")
+    else:
+        conn.execute(
+            """UPDATE study_schedule
+               SET completed = 1, completed_at = ?
+               WHERE id = ? AND user_id = ?""",
+            (
+                datetime.now().isoformat(timespec="seconds"),
+                session_id,
+                user_id
+            )
+        )
+        flash("Great work! Study session completed.")
+
+    conn.commit()
+    conn.close()
+
+    return redirect(url_for("schedule"))
+
+
+@app.route("/edit-session/<int:session_id>", methods=["GET", "POST"])
+def edit_session(session_id):
+    if not login_required():
+        return redirect(url_for("login"))
+
+    user_id = session["user_id"]
+    conn = get_db_connection()
+
+    item = conn.execute(
+        """SELECT * FROM study_schedule
+           WHERE id = ? AND user_id = ?""",
+        (session_id, user_id)
+    ).fetchone()
+
+    if item is None:
+        conn.close()
+        flash("Study session not found.")
+        return redirect(url_for("schedule"))
+
+    if request.method == "POST":
+        subject = request.form["subject"].strip()
+        study_date = request.form["study_date"]
+        start_time = request.form["start_time"]
+        end_time = request.form["end_time"]
+
+        if not all([subject, study_date, start_time, end_time]):
+            conn.close()
+            flash("Please fill in all fields.")
+            return redirect(
+                url_for("edit_session", session_id=session_id)
+            )
+
+        if start_time >= end_time:
+            conn.close()
+            flash("End time must be later than start time.")
+            return redirect(
+                url_for("edit_session", session_id=session_id)
+            )
+
+        conn.execute(
+            """UPDATE study_schedule
+               SET subject = ?, study_date = ?,
+                   start_time = ?, end_time = ?,
+                   completed = 0, completed_at = NULL
+               WHERE id = ? AND user_id = ?""",
+            (
+                subject, study_date, start_time,
+                end_time, session_id, user_id
+            )
+        )
+
+        conn.commit()
+        conn.close()
+
+        flash("Study session updated successfully!")
+        return redirect(url_for("schedule"))
+
+    conn.close()
+    return render_template("edit_session.html", item=item)
+
+
+@app.route("/delete-session/<int:session_id>", methods=["POST"])
+def delete_session(session_id):
+    if not login_required():
+        return redirect(url_for("login"))
+
+    conn = get_db_connection()
+
+    conn.execute(
+        """DELETE FROM study_schedule
+           WHERE id = ? AND user_id = ?""",
+        (session_id, session["user_id"])
+    )
+
+    conn.commit()
+    conn.close()
+
+    flash("Study session deleted successfully!")
+    return redirect(url_for("schedule"))
+
+
+# LOGOUT
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    flash("You have logged out successfully.")
+    return redirect(url_for("login"))
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
