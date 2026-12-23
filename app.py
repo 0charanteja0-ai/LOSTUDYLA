@@ -54,6 +54,32 @@ def home():
     return render_template("home.html")
 
 
+# SEO: ROBOTS.TXT
+
+@app.route("/robots.txt")
+def robots():
+    content = """User-agent: *
+Allow: /
+
+Sitemap: https://lostudyla-zdzq.vercel.app/sitemap.xml
+"""
+    return content, 200, {"Content-Type": "text/plain; charset=utf-8"}
+
+
+# SEO: SITEMAP.XML
+
+@app.route("/sitemap.xml")
+def sitemap():
+    content = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url>
+        <loc>https://lostudyla-zdzq.vercel.app/</loc>
+    </url>
+</urlset>
+"""
+    return content, 200, {"Content-Type": "application/xml; charset=utf-8"}
+
+
 # SIGNUP
 
 @app.route("/signup", methods=["GET", "POST"])
