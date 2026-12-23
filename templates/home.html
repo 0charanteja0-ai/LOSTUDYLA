@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LOSTUDYLA – Student Productivity and Study Planner</title>
+
+    <meta name="description" content="LOSTUDYLA helps students manage assignments, organize study schedules and stay focused with a Pomodoro timer. Build better study habits with one productivity platform.">
+
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#090d1b">
+
+    <link rel="canonical" href="https://lostudyla-zdzq.vercel.app/">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            color: #f1f3ff;
+            background:
+                radial-gradient(ellipse at 20% 10%, rgba(119,82,239,.18), transparent 40%),
+                #090d1b;
+            min-height: 100vh;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 8%;
+        }
+
+        .logo {
+            font: 700 27px 'Space Grotesk', sans-serif;
+            color: white;
+        }
+
+        .logo span { color: #987aff; }
+
+        a { text-decoration: none; }
+
+        .nav-links { display: flex; gap: 22px; align-items: center; }
+
+        .nav-links a { color: #c2cae1; font-size: 14px; }
+
+        .button {
+            display: inline-block;
+            padding: 12px 20px;
+            border-radius: 9px;
+            background: linear-gradient(135deg,#8967ff,#6544e9);
+            color: white !important;
+            font-weight: 700;
+        }
+
+        .hero {
+            max-width: 900px;
+            margin: 90px auto 70px;
+            padding: 0 24px;
+            text-align: center;
+        }
+
+        .tag {
+            color: #a994ff;
+            background: rgba(143,112,255,.11);
+            border: 1px solid rgba(143,112,255,.2);
+            padding: 9px 15px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            font: 700 clamp(38px,7vw,66px) 'Space Grotesk',sans-serif;
+            line-height: 1.15;
+            margin: 30px 0 20px;
+        }
+
+        h1 span { color: #987aff; }
+
+        .hero p {
+            color: #a8b1ca;
+            max-width: 650px;
+            margin: auto;
+            line-height: 1.8;
+            font-size: 16px;
+        }
+
+        .actions { margin-top: 32px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+        .secondary {
+            border: 1px solid #394362;
+            padding: 12px 20px;
+            border-radius: 9px;
+            color: #e1e5f5;
+            font-weight: 600;
+        }
+
+        .features {
+            max-width: 1050px;
+            margin: 70px auto;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 20px;
+        }
+
+        .feature {
+            padding: 28px;
+            background: linear-gradient(145deg,#1b2340,#11192f);
+            border: 1px solid #2b3555;
+            border-radius: 17px;
+        }
+
+        .feature h2 { font: 600 19px 'Space Grotesk',sans-serif; margin-bottom: 12px; }
+
+        .feature p { color: #929dbb; font-size: 14px; line-height: 1.7; }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #65718f;
+            font-size: 12px;
+        }
+
+        @media(max-width:700px) {
+            nav { padding: 20px; }
+            .features { grid-template-columns: 1fr; }
+            .hero { margin-top: 65px; }
+            .nav-links { gap: 12px; }
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <div class="logo">LO<span>STUDYLA</span></div>
+        <div class="nav-links">
+            <a href="{{ url_for('login') }}">Login</a>
+            <a class="button" href="{{ url_for('signup') }}">Get Started</a>
+        </div>
+    </nav>
+
+    <main>
+        <section class="hero">
+            <span class="tag">YOUR PRODUCTIVITY PARTNER</span>
+
+            <h1>Study smarter.<br>Stay <span>focused.</span> Grow.</h1>
+
+            <p>
+                LOSTUDYLA is a student productivity platform that helps
+                you organize assignments, plan study sessions and build
+                consistent study habits with focused work sessions.
+            </p>
+
+            <div class="actions">
+                <a class="button" href="{{ url_for('signup') }}">Create Free Account →</a>
+                <a class="secondary" href="{{ url_for('login') }}">Already have an account?</a>
+            </div>
+        </section>
+
+        <section class="features">
+            <article class="feature">
+                <h2>Assignment Manager</h2>
+                <p>Organize your academic assignments, deadlines and priorities in one place.</p>
+            </article>
+
+            <article class="feature">
+                <h2>Study Scheduler</h2>
+                <p>Plan your study sessions and keep track of your daily learning routine.</p>
+            </article>
+
+            <article class="feature">
+                <h2>Pomodoro Timer</h2>
+                <p>Use focused study sessions to build concentration and productive habits.</p>
+            </article>
+        </section>
+    </main>
+
+    <footer>
+        © 2026 LOSTUDYLA. Stay focused. Keep growing.
+    </footer>
+</body>
+</html>

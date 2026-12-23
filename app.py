@@ -44,12 +44,17 @@ def session_minutes(start_time, end_time):
     return int((end - start).total_seconds() / 60)
 
 
+# PUBLIC HOMEPAGE
+
 @app.route("/")
 def home():
     if login_required():
         return redirect(url_for("dashboard"))
-    return redirect(url_for("login"))
 
+    return render_template("home.html")
+
+
+# SIGNUP
 
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
@@ -65,7 +70,6 @@ def signup():
         conn = get_db_connection()
 
         try:
-            # Check for an existing account before attempting to insert.
             existing_user = conn.execute(
                 "SELECT id FROM users WHERE email = %s",
                 (email,)
@@ -80,6 +84,7 @@ def signup():
                    VALUES (%s, %s, %s)""",
                 (name, email, generate_password_hash(password))
             )
+
             conn.commit()
             flash("Account created successfully! Please log in.")
             return redirect(url_for("login"))
@@ -89,6 +94,8 @@ def signup():
 
     return render_template("signup.html")
 
+
+# LOGIN
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -338,7 +345,9 @@ def save_pomodoro():
                 datetime.now().isoformat(timespec="seconds")
             )
         )
+
         conn.commit()
+
     finally:
         conn.close()
 
@@ -480,6 +489,7 @@ def toggle_assignment(assignment_id):
                WHERE id = %s AND user_id = %s""",
             (new_status, completed_at, assignment_id, user_id)
         )
+
         conn.commit()
 
     conn.close()
@@ -583,7 +593,9 @@ def toggle_session(session_id):
                WHERE id = %s AND user_id = %s""",
             (session_id, user_id)
         )
+
         flash("Study session marked as not completed.")
+
     else:
         conn.execute(
             """UPDATE study_schedule
@@ -595,6 +607,7 @@ def toggle_session(session_id):
                 user_id
             )
         )
+
         flash("Great work! Study session completed.")
 
     conn.commit()
