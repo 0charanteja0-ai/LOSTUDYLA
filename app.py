@@ -1,4 +1,8 @@
 
+import os
+
+import pg8000.dbapi
+
 from flask import (
     Flask, render_template, request,
     redirect, url_for, session, flash, jsonify
@@ -7,11 +11,25 @@ from flask import (
 from werkzeug.security import generate_password_hash, check_password_hash
 from database import create_tables, get_db_connection
 from datetime import date, timedelta, datetime
-import sqlite3
+from dotenv import load_dotenv
 
+
+load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = "studyflow_development_secret_key_2026"
+
+app.secret_key = os.getenv("SECRET_KEY")
+
+if not app.secret_key:
+    raise RuntimeError("SECRET_KEY is missing. Check your .env file.")
+
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax"
+)
+
+if os.getenv("RENDER"):
+    app.config["SESSION_COOKIE_SECURE"] = True
 
 create_tables()
 
@@ -21,8 +39,8 @@ def login_required():
 
 
 def session_minutes(start_time, end_time):
-    start = datetime.strptime(start_time, "%H:%M")
-    end = datetime.strptime(end_time, "%H:%M")
+    start = datetime.strptime(str(start_time), "%H:%M")
+    end = datetime.strptime(str(end_time), "%H:%M")
     return int((end - start).total_seconds() / 60)
 
 
@@ -47,17 +65,24 @@ def signup():
         conn = get_db_connection()
 
         try:
+            # Check for an existing account before attempting to insert.
+            existing_user = conn.execute(
+                "SELECT id FROM users WHERE email = %s",
+                (email,)
+            ).fetchone()
+
+            if existing_user:
+                flash("This email is already registered. Please log in.")
+                return redirect(url_for("login"))
+
             conn.execute(
                 """INSERT INTO users (name, email, password)
-                   VALUES (?, ?, ?)""",
+                   VALUES (%s, %s, %s)""",
                 (name, email, generate_password_hash(password))
             )
             conn.commit()
             flash("Account created successfully! Please log in.")
             return redirect(url_for("login"))
-
-        except sqlite3.IntegrityError:
-            flash("This email is already registered.")
 
         finally:
             conn.close()
@@ -72,11 +97,14 @@ def login():
         password = request.form["password"]
 
         conn = get_db_connection()
-        user = conn.execute(
-            "SELECT * FROM users WHERE email = ?",
-            (email,)
-        ).fetchone()
-        conn.close()
+
+        try:
+            user = conn.execute(
+                "SELECT * FROM users WHERE email = %s",
+                (email,)
+            ).fetchone()
+        finally:
+            conn.close()
 
         if user and check_password_hash(user["password"], password):
             session.clear()
@@ -99,151 +127,153 @@ def dashboard():
     user_id = session["user_id"]
     conn = get_db_connection()
 
-    total = conn.execute(
-        """SELECT COUNT(*) FROM assignments
-           WHERE user_id = ?""",
-        (user_id,)
-    ).fetchone()[0]
+    try:
+        total = conn.execute(
+            """SELECT COUNT(*) AS total_count FROM assignments
+               WHERE user_id = %s""",
+            (user_id,)
+        ).fetchone()["total_count"]
 
-    completed = conn.execute(
-        """SELECT COUNT(*) FROM assignments
-           WHERE user_id = ? AND status = 'Completed'""",
-        (user_id,)
-    ).fetchone()[0]
+        completed = conn.execute(
+            """SELECT COUNT(*) AS total_count FROM assignments
+               WHERE user_id = %s AND status = 'Completed'""",
+            (user_id,)
+        ).fetchone()["total_count"]
 
-    pending = conn.execute(
-        """SELECT COUNT(*) FROM assignments
-           WHERE user_id = ? AND status = 'Pending'""",
-        (user_id,)
-    ).fetchone()[0]
+        pending = conn.execute(
+            """SELECT COUNT(*) AS total_count FROM assignments
+               WHERE user_id = %s AND status = 'Pending'""",
+            (user_id,)
+        ).fetchone()["total_count"]
 
-    productivity = round(completed / total * 100) if total else 0
+        productivity = round(completed / total * 100) if total else 0
 
-    upcoming_assignments = conn.execute(
-        """SELECT * FROM assignments
-           WHERE user_id = ? AND status != 'Completed'
-           ORDER BY deadline ASC LIMIT 5""",
-        (user_id,)
-    ).fetchall()
-
-    today = date.today()
-    today_string = today.isoformat()
-
-    today_sessions = conn.execute(
-        """SELECT * FROM study_schedule
-           WHERE user_id = ? AND study_date = ?
-           ORDER BY start_time ASC""",
-        (user_id, today_string)
-    ).fetchall()
-
-    today_study_minutes = sum(
-        session_minutes(item["start_time"], item["end_time"])
-        for item in today_sessions
-        if item["completed"] == 1
-    )
-
-    completed_sessions = conn.execute(
-        """SELECT start_time, end_time FROM study_schedule
-           WHERE user_id = ? AND completed = 1""",
-        (user_id,)
-    ).fetchall()
-
-    total_study_minutes = sum(
-        session_minutes(item["start_time"], item["end_time"])
-        for item in completed_sessions
-    )
-
-    completed_session_count = len(completed_sessions)
-
-    # POMODORO STATISTICS
-
-    pomodoro_total = conn.execute(
-        """SELECT COUNT(*) FROM pomodoro_sessions
-           WHERE user_id = ?""",
-        (user_id,)
-    ).fetchone()[0]
-
-    pomodoro_total_minutes = conn.execute(
-        """SELECT COALESCE(SUM(duration_minutes), 0)
-           FROM pomodoro_sessions
-           WHERE user_id = ?""",
-        (user_id,)
-    ).fetchone()[0]
-
-    pomodoro_today = conn.execute(
-        """SELECT COUNT(*) FROM pomodoro_sessions
-           WHERE user_id = ?
-           AND date(completed_at) = ?""",
-        (user_id, today_string)
-    ).fetchone()[0]
-
-    monday = today - timedelta(days=today.weekday())
-    weekly_productivity = []
-
-    for day_number in range(7):
-        current_day = monday + timedelta(days=day_number)
-
-        day_count = conn.execute(
-            """SELECT COUNT(*) FROM assignments
-               WHERE user_id = ?
-               AND status = 'Completed'
-               AND completed_at = ?""",
-            (user_id, current_day.isoformat())
-        ).fetchone()[0]
-
-        weekly_productivity.append({
-            "day": current_day.strftime("%a"),
-            "count": day_count,
-            "is_today": current_day == today
-        })
-
-    maximum = max(
-        (item["count"] for item in weekly_productivity),
-        default=0
-    )
-
-    for item in weekly_productivity:
-        item["height"] = (
-            max(5, round(item["count"] / maximum * 100))
-            if maximum else 5
-        )
-
-    weekly_study = []
-
-    for day_number in range(7):
-        current_day = monday + timedelta(days=day_number)
-
-        day_sessions = conn.execute(
-            """SELECT start_time, end_time FROM study_schedule
-               WHERE user_id = ?
-               AND study_date = ?
-               AND completed = 1""",
-            (user_id, current_day.isoformat())
+        upcoming_assignments = conn.execute(
+            """SELECT * FROM assignments
+               WHERE user_id = %s AND status != 'Completed'
+               ORDER BY deadline ASC LIMIT 5""",
+            (user_id,)
         ).fetchall()
 
-        minutes = sum(
+        today = date.today()
+        today_string = today.isoformat()
+
+        today_sessions = conn.execute(
+            """SELECT * FROM study_schedule
+               WHERE user_id = %s AND study_date = %s
+               ORDER BY start_time ASC""",
+            (user_id, today_string)
+        ).fetchall()
+
+        today_study_minutes = sum(
             session_minutes(item["start_time"], item["end_time"])
-            for item in day_sessions
+            for item in today_sessions
+            if item["completed"] == 1
         )
 
-        weekly_study.append({
-            "day": current_day.strftime("%a"),
-            "minutes": minutes,
-            "is_today": current_day == today
-        })
+        completed_sessions = conn.execute(
+            """SELECT start_time, end_time FROM study_schedule
+               WHERE user_id = %s AND completed = 1""",
+            (user_id,)
+        ).fetchall()
 
-    maximum_study = max(
-        (item["minutes"] for item in weekly_study),
-        default=0
-    )
-
-    for item in weekly_study:
-        item["height"] = (
-            max(5, round(item["minutes"] / maximum_study * 100))
-            if maximum_study else 5
+        total_study_minutes = sum(
+            session_minutes(item["start_time"], item["end_time"])
+            for item in completed_sessions
         )
 
-    conn.close()
+        completed_session_count = len(completed_sessions)
+
+        # POMODORO STATISTICS
+
+        pomodoro_total = conn.execute(
+            """SELECT COUNT(*) AS total_count FROM pomodoro_sessions
+               WHERE user_id = %s""",
+            (user_id,)
+        ).fetchone()["total_count"]
+
+        pomodoro_total_minutes = conn.execute(
+            """SELECT COALESCE(SUM(duration_minutes), 0) AS total_minutes
+               FROM pomodoro_sessions
+               WHERE user_id = %s""",
+            (user_id,)
+        ).fetchone()["total_minutes"]
+
+        pomodoro_today = conn.execute(
+            """SELECT COUNT(*) AS total_count FROM pomodoro_sessions
+               WHERE user_id = %s
+               AND DATE(completed_at) = %s""",
+            (user_id, today_string)
+        ).fetchone()["total_count"]
+
+        monday = today - timedelta(days=today.weekday())
+        weekly_productivity = []
+
+        for day_number in range(7):
+            current_day = monday + timedelta(days=day_number)
+
+            day_count = conn.execute(
+                """SELECT COUNT(*) AS total_count FROM assignments
+                   WHERE user_id = %s
+                   AND status = 'Completed'
+                   AND completed_at = %s""",
+                (user_id, current_day.isoformat())
+            ).fetchone()["total_count"]
+
+            weekly_productivity.append({
+                "day": current_day.strftime("%a"),
+                "count": day_count,
+                "is_today": current_day == today
+            })
+
+        maximum = max(
+            (item["count"] for item in weekly_productivity),
+            default=0
+        )
+
+        for item in weekly_productivity:
+            item["height"] = (
+                max(5, round(item["count"] / maximum * 100))
+                if maximum else 5
+            )
+
+        weekly_study = []
+
+        for day_number in range(7):
+            current_day = monday + timedelta(days=day_number)
+
+            day_sessions = conn.execute(
+                """SELECT start_time, end_time FROM study_schedule
+                   WHERE user_id = %s
+                   AND study_date = %s
+                   AND completed = 1""",
+                (user_id, current_day.isoformat())
+            ).fetchall()
+
+            minutes = sum(
+                session_minutes(item["start_time"], item["end_time"])
+                for item in day_sessions
+            )
+
+            weekly_study.append({
+                "day": current_day.strftime("%a"),
+                "minutes": minutes,
+                "is_today": current_day == today
+            })
+
+        maximum_study = max(
+            (item["minutes"] for item in weekly_study),
+            default=0
+        )
+
+        for item in weekly_study:
+            item["height"] = (
+                max(5, round(item["minutes"] / maximum_study * 100))
+                if maximum_study else 5
+            )
+
+    finally:
+        conn.close()
 
     return render_template(
         "dashboard.html",
@@ -287,8 +317,6 @@ def save_pomodoro():
         }), 401
 
     data = request.get_json(silent=True) or {}
-
-    # Only accept the standard completed 25-minute focus session.
     duration = data.get("duration_minutes")
 
     if duration != 25:
@@ -299,19 +327,20 @@ def save_pomodoro():
 
     conn = get_db_connection()
 
-    conn.execute(
-        """INSERT INTO pomodoro_sessions
-           (user_id, duration_minutes, completed_at)
-           VALUES (?, ?, ?)""",
-        (
-            session["user_id"],
-            25,
-            datetime.now().isoformat(timespec="seconds")
+    try:
+        conn.execute(
+            """INSERT INTO pomodoro_sessions
+               (user_id, duration_minutes, completed_at)
+               VALUES (%s, %s, %s)""",
+            (
+                session["user_id"],
+                25,
+                datetime.now().isoformat(timespec="seconds")
+            )
         )
-    )
-
-    conn.commit()
-    conn.close()
+        conn.commit()
+    finally:
+        conn.close()
 
     return jsonify({
         "success": True,
@@ -346,7 +375,7 @@ def assignments():
         conn.execute(
             """INSERT INTO assignments
                (user_id, title, subject, deadline, priority, status)
-               VALUES (?, ?, ?, ?, ?, 'Pending')""",
+               VALUES (%s, %s, %s, %s, %s, 'Pending')""",
             (user_id, title, subject, deadline, priority)
         )
 
@@ -358,7 +387,7 @@ def assignments():
 
     all_assignments = conn.execute(
         """SELECT * FROM assignments
-           WHERE user_id = ?
+           WHERE user_id = %s
            ORDER BY deadline ASC""",
         (user_id,)
     ).fetchall()
@@ -381,7 +410,7 @@ def edit_assignment(assignment_id):
 
     item = conn.execute(
         """SELECT * FROM assignments
-           WHERE id = ? AND user_id = ?""",
+           WHERE id = %s AND user_id = %s""",
         (assignment_id, user_id)
     ).fetchone()
 
@@ -408,8 +437,8 @@ def edit_assignment(assignment_id):
 
         conn.execute(
             """UPDATE assignments
-               SET title = ?, subject = ?, deadline = ?, priority = ?
-               WHERE id = ? AND user_id = ?""",
+               SET title = %s, subject = %s, deadline = %s, priority = %s
+               WHERE id = %s AND user_id = %s""",
             (title, subject, deadline, priority, assignment_id, user_id)
         )
 
@@ -433,7 +462,7 @@ def toggle_assignment(assignment_id):
 
     item = conn.execute(
         """SELECT status FROM assignments
-           WHERE id = ? AND user_id = ?""",
+           WHERE id = %s AND user_id = %s""",
         (assignment_id, user_id)
     ).fetchone()
 
@@ -447,8 +476,8 @@ def toggle_assignment(assignment_id):
 
         conn.execute(
             """UPDATE assignments
-               SET status = ?, completed_at = ?
-               WHERE id = ? AND user_id = ?""",
+               SET status = %s, completed_at = %s
+               WHERE id = %s AND user_id = %s""",
             (new_status, completed_at, assignment_id, user_id)
         )
         conn.commit()
@@ -466,7 +495,7 @@ def delete_assignment(assignment_id):
 
     conn.execute(
         """DELETE FROM assignments
-           WHERE id = ? AND user_id = ?""",
+           WHERE id = %s AND user_id = %s""",
         (assignment_id, session["user_id"])
     )
 
@@ -506,7 +535,7 @@ def schedule():
         conn.execute(
             """INSERT INTO study_schedule
                (user_id, subject, study_date, start_time, end_time)
-               VALUES (?, ?, ?, ?, ?)""",
+               VALUES (%s, %s, %s, %s, %s)""",
             (user_id, subject, study_date, start_time, end_time)
         )
 
@@ -518,7 +547,7 @@ def schedule():
 
     sessions = conn.execute(
         """SELECT * FROM study_schedule
-           WHERE user_id = ?
+           WHERE user_id = %s
            ORDER BY study_date ASC, start_time ASC""",
         (user_id,)
     ).fetchall()
@@ -538,7 +567,7 @@ def toggle_session(session_id):
 
     item = conn.execute(
         """SELECT completed FROM study_schedule
-           WHERE id = ? AND user_id = ?""",
+           WHERE id = %s AND user_id = %s""",
         (session_id, user_id)
     ).fetchone()
 
@@ -551,15 +580,15 @@ def toggle_session(session_id):
         conn.execute(
             """UPDATE study_schedule
                SET completed = 0, completed_at = NULL
-               WHERE id = ? AND user_id = ?""",
+               WHERE id = %s AND user_id = %s""",
             (session_id, user_id)
         )
         flash("Study session marked as not completed.")
     else:
         conn.execute(
             """UPDATE study_schedule
-               SET completed = 1, completed_at = ?
-               WHERE id = ? AND user_id = ?""",
+               SET completed = 1, completed_at = %s
+               WHERE id = %s AND user_id = %s""",
             (
                 datetime.now().isoformat(timespec="seconds"),
                 session_id,
@@ -584,7 +613,7 @@ def edit_session(session_id):
 
     item = conn.execute(
         """SELECT * FROM study_schedule
-           WHERE id = ? AND user_id = ?""",
+           WHERE id = %s AND user_id = %s""",
         (session_id, user_id)
     ).fetchone()
 
@@ -615,10 +644,10 @@ def edit_session(session_id):
 
         conn.execute(
             """UPDATE study_schedule
-               SET subject = ?, study_date = ?,
-                   start_time = ?, end_time = ?,
+               SET subject = %s, study_date = %s,
+                   start_time = %s, end_time = %s,
                    completed = 0, completed_at = NULL
-               WHERE id = ? AND user_id = ?""",
+               WHERE id = %s AND user_id = %s""",
             (
                 subject, study_date, start_time,
                 end_time, session_id, user_id
@@ -644,7 +673,7 @@ def delete_session(session_id):
 
     conn.execute(
         """DELETE FROM study_schedule
-           WHERE id = ? AND user_id = ?""",
+           WHERE id = %s AND user_id = %s""",
         (session_id, session["user_id"])
     )
 
