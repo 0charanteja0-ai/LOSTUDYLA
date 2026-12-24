@@ -20,22 +20,26 @@
     <!-- CANONICAL URL -->
     <link rel="canonical" href="https://lostudyla-zdzq.vercel.app/">
 
-    <!-- OPEN GRAPH: WHATSAPP, LINKEDIN AND SOCIAL SHARING -->
+    <!-- FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- OPEN GRAPH: SOCIAL SHARING -->
     <meta property="og:type" content="website">
     <meta property="og:title" content="LOSTUDYLA – Study Smarter. Stay Focused.">
     <meta property="og:description" content="Organize assignments, plan study sessions and build better study habits with LOSTUDYLA, your student productivity platform.">
     <meta property="og:url" content="https://lostudyla-zdzq.vercel.app/">
     <meta property="og:site_name" content="LOSTUDYLA">
+    <meta property="og:image" content="{{ url_for('static', filename='og-image.png', _external=True) }}">
+    <meta property="og:image:alt" content="LOSTUDYLA student productivity platform banner">
+    <meta property="og:image:type" content="image/png">
 
-    <!-- TWITTER / X SHARING -->
-    <meta name="twitter:card" content="summary">
+    <!-- TWITTER / X -->
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="LOSTUDYLA – Student Productivity Platform">
     <meta name="twitter:description" content="Manage assignments, organize study schedules and stay focused with LOSTUDYLA.">
-
-    <!-- FONTS -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <meta name="twitter:image" content="{{ url_for('static', filename='og-image.png', _external=True) }}">
 
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
