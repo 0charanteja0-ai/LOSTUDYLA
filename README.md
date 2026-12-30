@@ -6,7 +6,7 @@ Student Productivity Manager built using Python and Flask
 
 LOSTUDYLA is a web-based student productivity management application designed to help students organize their academic activities, manage assignments, plan study sessions, and improve focus through a Pomodoro timer.
 
-Built using Python, Flask, SQLite, HTML, and CSS, LOSTUDYLA brings essential student productivity tools together in one place.
+Built using Python, Flask, Neon PostgreSQL, HTML, CSS, and JavaScript, LOSTUDYLA brings essential student productivity tools together in one account-based platform.
 
 ---
 
@@ -35,11 +35,11 @@ Built using Python, Flask, SQLite, HTML, and CSS, LOSTUDYLA brings essential stu
 - Track completed study time.
 
 ### ⏱️ Pomodoro Focus Timer
-- 25-minute focus sessions.
-- 5-minute short breaks.
+- Configurable focus sessions from 1 to 180 minutes.
+- 5-minute short breaks and 15-minute long breaks.
 - Start, pause, resume, and reset controls.
-- Save completed focus sessions.
-- Track total focus sessions and study time.
+- Save completed focus sessions using the selected duration.
+- Track saved focus sessions and total focus minutes from the database.
 
 ### 🔐 User Authentication
 - User registration and login.
@@ -55,7 +55,7 @@ Built using Python, Flask, SQLite, HTML, and CSS, LOSTUDYLA brings essential stu
 |---|---|
 | Python | Backend programming |
 | Flask | Web application framework |
-| SQLite | Database |
+| Neon PostgreSQL | Cloud database |
 | HTML5 | Page structure |
 | CSS3 | Styling and responsive design |
 | JavaScript | Interactive timer functionality |
@@ -71,7 +71,10 @@ LOSTUDYLA/
 ├── app.py
 ├── database.py
 ├── requirements.txt
+├── .python-version
 ├── .gitignore
+├── static/
+│   └── lostudyla-v2.css
 │
 └── templates/
     ├── dashboard.html
@@ -142,14 +145,13 @@ The main objective of LOSTUDYLA is to help students improve their academic organ
 
 ---
 
-## 🔮 Future Improvements
+## 🌐 Deployment
 
-- AI-powered study recommendations.
-- Smart assignment deadline reminders.
-- Calendar integration.
-- Advanced productivity analytics.
-- Email and notification reminders.
-- Online deployment and database improvements.
+LOSTUDYLA is deployed on Vercel and uses Neon PostgreSQL for persistent account-based data. Configure `DATABASE_URL` and `SECRET_KEY` as environment variables; never commit `.env` files or database credentials.
+
+## 🎨 LOSTUDYLA 2.0
+
+The 2.0 design foundation introduces a responsive dark interface with violet and cyan accents, updated cards and forms, and a configurable focus timer. The existing account, assignment, study schedule, and Pomodoro database structure is retained.
 
 ---
 
