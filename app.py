@@ -171,6 +171,7 @@ def login():
 
         if user and check_password_hash(user["password"], password):
             session.clear()
+            session.permanent = True
             session["user_id"] = user["id"]
             session["user_name"] = user["name"]
             return redirect(url_for("dashboard"))
@@ -486,14 +487,21 @@ def assignments():
     conn = get_db_connection()
 
     if request.method == "POST":
-        title = request.form["title"].strip()
-        subject = request.form["subject"].strip()
-        deadline = request.form["deadline"]
-        priority = request.form["priority"]
+        title = request.form.get("title", "").strip()
+        subject = request.form.get("subject", "").strip()
+        deadline = request.form.get("deadline", "").strip()
+        priority = request.form.get("priority", "Medium")
 
-        if not title or not subject or not deadline:
+        try:
+            date.fromisoformat(deadline)
+        except ValueError:
             conn.close()
-            flash("Please fill in all assignment fields.")
+            flash("Please choose a valid assignment deadline.")
+            return redirect(url_for("assignments"))
+
+        if not title or not subject or len(title) > 160 or len(subject) > 100:
+            conn.close()
+            flash("Add a title and subject within the allowed length.")
             return redirect(url_for("assignments"))
 
         if priority not in ["Low", "Medium", "High"]:
@@ -547,14 +555,21 @@ def edit_assignment(assignment_id):
         return redirect(url_for("assignments"))
 
     if request.method == "POST":
-        title = request.form["title"].strip()
-        subject = request.form["subject"].strip()
-        deadline = request.form["deadline"]
-        priority = request.form["priority"]
+        title = request.form.get("title", "").strip()
+        subject = request.form.get("subject", "").strip()
+        deadline = request.form.get("deadline", "").strip()
+        priority = request.form.get("priority", "Medium")
 
-        if not title or not subject or not deadline:
+        try:
+            date.fromisoformat(deadline)
+        except ValueError:
             conn.close()
-            flash("Please fill in all fields.")
+            flash("Please choose a valid assignment deadline.")
+            return redirect(url_for("edit_assignment", assignment_id=assignment_id))
+
+        if not title or not subject or len(title) > 160 or len(subject) > 100:
+            conn.close()
+            flash("Add a title and subject within the allowed length.")
             return redirect(
                 url_for("edit_assignment", assignment_id=assignment_id)
             )
@@ -645,14 +660,23 @@ def schedule():
     conn = get_db_connection()
 
     if request.method == "POST":
-        subject = request.form["subject"].strip()
-        study_date = request.form["study_date"]
-        start_time = request.form["start_time"]
-        end_time = request.form["end_time"]
+        subject = request.form.get("subject", "").strip()
+        study_date = request.form.get("study_date", "").strip()
+        start_time = request.form.get("start_time", "").strip()
+        end_time = request.form.get("end_time", "").strip()
 
-        if not all([subject, study_date, start_time, end_time]):
+        try:
+            date.fromisoformat(study_date)
+            datetime.strptime(start_time, "%H:%M")
+            datetime.strptime(end_time, "%H:%M")
+        except ValueError:
             conn.close()
-            flash("Please fill in all schedule fields.")
+            flash("Choose a valid date and start/end time.")
+            return redirect(url_for("schedule"))
+
+        if not subject or len(subject) > 100:
+            conn.close()
+            flash("Add a subject within 100 characters.")
             return redirect(url_for("schedule"))
 
         if start_time >= end_time:
@@ -754,14 +778,23 @@ def edit_session(session_id):
         return redirect(url_for("schedule"))
 
     if request.method == "POST":
-        subject = request.form["subject"].strip()
-        study_date = request.form["study_date"]
-        start_time = request.form["start_time"]
-        end_time = request.form["end_time"]
+        subject = request.form.get("subject", "").strip()
+        study_date = request.form.get("study_date", "").strip()
+        start_time = request.form.get("start_time", "").strip()
+        end_time = request.form.get("end_time", "").strip()
 
-        if not all([subject, study_date, start_time, end_time]):
+        try:
+            date.fromisoformat(study_date)
+            datetime.strptime(start_time, "%H:%M")
+            datetime.strptime(end_time, "%H:%M")
+        except ValueError:
             conn.close()
-            flash("Please fill in all fields.")
+            flash("Choose a valid date and start/end time.")
+            return redirect(url_for("edit_session", session_id=session_id))
+
+        if not subject or len(subject) > 100:
+            conn.close()
+            flash("Add a subject within 100 characters.")
             return redirect(
                 url_for("edit_session", session_id=session_id)
             )
