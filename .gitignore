@@ -1,9 +1,27 @@
-
-venv/
+# Python
 __pycache__/
-*.pyc
-*.db
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+venv/
+.venv/
 .env
+.env.*
+!.env.example
 instance/
+*.db
+*.sqlite
+*.sqlite3
 
+# Vercel local configuration
+.vercel/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local migration / backup artifacts
 migration_backup.txt
