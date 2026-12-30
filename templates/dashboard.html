@@ -563,46 +563,8 @@
 <body>
 <div class="layout">
 
-    <aside class="sidebar">
-
-        <div class="logo">LO<span>STUDYLA</span></div>
-        <div class="brand-caption">YOUR STUDY SPACE</div>
-
-        <p class="nav-title">WORKSPACE</p>
-
-        <a href="{{ url_for('dashboard') }}" class="active">
-            <span class="nav-icon">▦</span> Dashboard
-        </a>
-
-        <a href="{{ url_for('assignments') }}">
-            <span class="nav-icon">▤</span> Assignments
-        </a>
-
-        <a href="{{ url_for('schedule') }}">
-            <span class="nav-icon">▦</span> Study Schedule
-        </a>
-
-        <a href="{{ url_for('calendar') }}">
-            <span class="nav-icon">▦</span> Weekly Planner
-        </a>
-
-        <a href="{{ url_for('pomodoro') }}">
-            <span class="nav-icon">◷</span> Pomodoro Timer
-        </a>
-
-        <a href="{{ url_for('notes') }}">
-            <span class="nav-icon">✎</span> Study Notes
-        </a>
-
-        <div class="sidebar-bottom">
-            <p class="nav-title">ACCOUNT</p>
-
-            <a href="{{ url_for('logout') }}">
-                <span class="nav-icon">↪</span> Logout
-            </a>
-        </div>
-
-    </aside>
+    {% include '_sidebar.html' %}
+ide>
 
     <main class="main">
 
