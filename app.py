@@ -335,9 +335,23 @@ def pomodoro():
     if not login_required():
         return redirect(url_for("login"))
 
+    conn = get_db_connection()
+    try:
+        stats = conn.execute(
+            """SELECT COUNT(*) AS total_count,
+                      COALESCE(SUM(duration_minutes), 0) AS total_minutes
+               FROM pomodoro_sessions
+               WHERE user_id = %s""",
+            (session["user_id"],)
+        ).fetchone()
+    finally:
+        conn.close()
+
     return render_template(
         "pomodoro.html",
-        user_name=session["user_name"]
+        user_name=session["user_name"],
+        completed_sessions=stats["total_count"],
+        completed_focus_minutes=stats["total_minutes"]
     )
 
 
@@ -350,12 +364,15 @@ def save_pomodoro():
         }), 401
 
     data = request.get_json(silent=True) or {}
-    duration = data.get("duration_minutes")
+    try:
+        duration = int(data.get("duration_minutes", 0))
+    except (TypeError, ValueError):
+        duration = 0
 
-    if duration != 25:
+    if duration < 1 or duration > 180:
         return jsonify({
             "success": False,
-            "message": "Invalid focus session duration."
+            "message": "Choose a focus duration between 1 and 180 minutes."
         }), 400
 
     conn = get_db_connection()
@@ -367,7 +384,7 @@ def save_pomodoro():
                VALUES (%s, %s, %s)""",
             (
                 session["user_id"],
-                25,
+                duration,
                 datetime.now().isoformat(timespec="seconds")
             )
         )
