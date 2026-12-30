@@ -328,6 +328,51 @@ def dashboard():
     )
 
 
+# WEEKLY PLANNER
+
+@app.route("/calendar")
+def calendar():
+    if not login_required():
+        return redirect(url_for("login"))
+
+    today = date.today()
+    monday = today - timedelta(days=today.weekday())
+    week_days = [monday + timedelta(days=offset) for offset in range(7)]
+    week_start = week_days[0].isoformat()
+    week_end = week_days[-1].isoformat()
+
+    conn = get_db_connection()
+    try:
+        sessions = conn.execute(
+            """SELECT * FROM study_schedule
+               WHERE user_id = %s AND study_date >= %s AND study_date <= %s
+               ORDER BY study_date ASC, start_time ASC""",
+            (session["user_id"], week_start, week_end)
+        ).fetchall()
+    finally:
+        conn.close()
+
+    sessions_by_day = {day.isoformat(): [] for day in week_days}
+    for item in sessions:
+        sessions_by_day.setdefault(str(item["study_date"]), []).append(item)
+
+    days = [{
+        "date": day.isoformat(),
+        "label": day.strftime("%A"),
+        "short_date": day.strftime("%d %b"),
+        "is_today": day == today,
+        "sessions": sessions_by_day.get(day.isoformat(), [])
+    } for day in week_days]
+
+    return render_template(
+        "calendar.html",
+        days=days,
+        week_start=week_days[0].strftime("%d %b %Y"),
+        week_end=week_days[-1].strftime("%d %b %Y"),
+        user_name=session["user_name"]
+    )
+
+
 # POMODORO TIMER
 
 @app.route("/pomodoro")
