@@ -27,6 +27,7 @@ LOSTUDYLA is a personal student productivity workspace built with Flask and Post
 ### Focus timer
 - Choose a custom focus duration from 1 to 180 minutes.
 - Start, pause, resume, and reset a focus session.
+- View a circular live progress dial and use Space to start/pause or R to reset.
 - Switch between focus, short-break, and long-break modes.
 - Save completed focus sessions and track accumulated focus time.
 
@@ -146,6 +147,10 @@ Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser.
 The application uses Neon PostgreSQL. Tables are created with additive `CREATE TABLE IF NOT EXISTS` statements. User-owned records are queried using the signed-in user's ID so one account cannot access another account's assignments, sessions, or notes through normal application routes.
 
 Use a separate development database when testing schema or data changes. Never place production credentials in source code or commit database exports.
+
+## Automated checks
+
+GitHub Actions runs on pushes to `main` and `lostudyla-2.0-redesign`, and on pull requests targeting `main`. The workflow installs the pinned Python dependencies, compiles the application modules, and parses the Jinja templates for syntax errors. These checks do not replace database-backed end-to-end testing.
 
 ## Project status
 
