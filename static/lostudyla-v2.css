@@ -30,3 +30,32 @@ body:has(>.workspace-sidebar){padding-left:255px}
   body:has(>.workspace-sidebar){padding-left:0}
   .layout>.main{margin-left:0!important}
 }
+
+/* LOSTUDYLA 2.1 refinement: consistent controls, readable states and motion preferences */
+::selection{background:rgba(146,87,255,.35);color:#fff}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
+input,select,textarea{min-height:42px}
+textarea{line-height:1.65;resize:vertical}
+label{color:#c8d3ed}
+form button[type=submit]{min-height:44px}
+.message,.flash-message{padding:12px 15px;margin:12px 0;border:1px solid rgba(40,214,237,.22);background:rgba(40,214,237,.08);color:#c9f7ff}
+.container:has(.brand) input{width:100%;min-height:48px;padding:13px 15px}
+.container:has(.brand) button[type=submit]{min-height:48px;margin-top:12px}
+.container:has(.brand) .brand{margin-bottom:26px}
+.container:has(.brand) .footer{font-size:11px;letter-spacing:.2px}
+.workspace-sidebar{scrollbar-width:thin;scrollbar-color:rgba(145,122,255,.4) transparent}
+.workspace-sidebar .sidebar-bottom a{margin-bottom:0!important}
+.workspace-sidebar a:focus-visible{outline-offset:2px}
+.day-card,.week-session,.note-card,.assignment,.session{transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease}
+.day-card:hover,.note-card:hover,.assignment:hover,.session:hover{border-color:rgba(145,122,255,.35)!important}
+[hidden]{display:none!important}
+@media(max-width:760px){
+ .workspace-sidebar{display:flex!important;flex-direction:row!important;align-items:center;gap:5px;flex-wrap:wrap;max-height:none!important}
+ .workspace-sidebar .logo{width:100%;padding:0 8px!important}
+ .workspace-sidebar .brand-caption{width:100%;padding:0 8px!important;margin:0 0 6px!important}
+ .workspace-sidebar>a:not(.logo){flex:0 0 auto}
+ .workspace-sidebar .sidebar-bottom{margin:0!important;padding:0!important;border:0!important}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
