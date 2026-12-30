@@ -620,7 +620,7 @@
                     <a class="v2-ghost" href="{{ url_for('assignments') }}">＋ Add a task</a>
                 </div>
                 <div class="v2-goal">
-                    <div class="v2-goal-ring"><strong>{{ [goal_percentage, 100]|min }}%</strong></div>
+                    <div class="v2-goal-ring" style="--goal-progress: {{ [goal_percentage, 100]|min }}%;"><strong>{{ [goal_percentage, 100]|min }}%</strong></div>
                     <div><small>DAILY STUDY GOAL</small><strong>{{ today_study_minutes }} / 300 min focused</strong><span>{{ [300 - today_study_minutes, 0]|max }} minutes to your 5-hour goal</span></div>
                 </div>
             </div>
