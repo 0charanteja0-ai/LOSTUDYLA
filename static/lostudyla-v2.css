@@ -80,3 +80,51 @@ h1,h2,h3,.logo,.v2-hero h2{font-family:ui-sans-serif,system-ui,-apple-system,Bli
  .panel,.card,.stat-card,.assignment,.session,.note-card,.day-card{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
  .stat-card:hover,.note-card:hover,.assignment:hover,.session:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(0,0,0,.2)}
 }
+
+
+/* LOSTUDYLA — unified premium workspace refresh */
+:root{--bg:#080b18;--surface:#111a31;--surface-raised:#172440;--stroke:rgba(163,180,225,.17);--ink:#f5f7ff;--subtle:#a3afca;--purple:#9a63ff;--aqua:#35d7e8}
+html{background:#080b18}
+body{background:radial-gradient(ellipse at 12% 0%,rgba(116,70,220,.2),transparent 36%),radial-gradient(ellipse at 95% 18%,rgba(18,153,194,.12),transparent 30%),#080b18!important;color:var(--ink)!important;font-size:14px;line-height:1.6}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.18;background-image:radial-gradient(rgba(150,170,230,.55) .7px,transparent .7px);background-size:24px 24px}
+.workspace-sidebar{background:linear-gradient(180deg,rgba(23,22,58,.97),rgba(10,18,39,.98))!important;border-right:1px solid rgba(157,177,225,.14)!important;padding:27px 17px!important}
+.workspace-sidebar .logo{font-size:25px!important;letter-spacing:-1.2px!important}
+.workspace-sidebar .brand-caption{font-size:10px;letter-spacing:1.3px;color:#8793b5!important}
+.workspace-sidebar>a:not(.logo){min-height:46px;padding:12px 14px!important;border-radius:14px!important;font-size:13px!important}
+.workspace-sidebar>a.active{background:linear-gradient(105deg,rgba(139,79,244,.34),rgba(37,185,216,.13))!important;border-color:rgba(151,120,255,.4)!important;box-shadow:inset 3px 0 0 #a36bff,0 8px 26px rgba(91,67,180,.13)!important}
+.main,.notes-shell,.calendar-shell{padding-top:30px!important}
+.topbar{padding:0 0 20px!important;margin-bottom:26px!important;background:transparent!important}
+.topbar h1,.calendar-head h1,.notes-head h1{font-size:clamp(29px,3vw,40px)!important;font-weight:750!important;letter-spacing:-1.5px!important}
+.welcome,.calendar-head p,.notes-head p{font-size:14px!important;color:#a7b4d0!important}
+.v2-hero{min-height:350px!important;border-radius:28px!important;background:radial-gradient(ellipse at 80% 50%,rgba(46,171,217,.2),transparent 40%),linear-gradient(115deg,#38246d 0%,#20204f 52%,#102c49 100%)!important;border-color:rgba(177,158,255,.3)!important}
+.v2-hero h2{font-size:clamp(42px,5vw,64px)!important}
+.v2-cta{background:linear-gradient(105deg,#9348ed,#596ef4 58%,#22bfd8)!important;box-shadow:0 9px 26px rgba(115,76,226,.24)!important}
+.stat-card,.panel,.card,.assignment,.session,.timer-card,.info-card,.notes-panel,.day-card{border-radius:20px!important;border-color:var(--stroke)!important;background:linear-gradient(145deg,rgba(25,34,65,.94),rgba(12,23,45,.96))!important}
+.stat-card{min-height:150px!important}
+.stat-card h2{font-weight:750!important;letter-spacing:-1.5px!important}
+.panel h2,.notes-panel h2{font-size:20px!important;letter-spacing:-.5px!important}
+button,.v2-cta,.v2-ghost,.action-btn,.primary{min-height:42px}
+button:active,.v2-cta:active{transform:translateY(0) scale(.98)}
+input,select,textarea{background:rgba(7,15,33,.86)!important;border-color:rgba(145,166,218,.22)!important;color:#f5f7ff!important;border-radius:12px!important}
+input::placeholder,textarea::placeholder{color:#7584a7!important}
+.notes-shell{max-width:1450px!important;padding-left:clamp(18px,3vw,42px)!important;padding-right:clamp(18px,3vw,42px)!important}
+.notes-head{margin:10px 0 22px!important}
+.notes-layout{grid-template-columns:minmax(300px,.72fr) minmax(0,1.28fr)!important;gap:18px!important}
+.notes-panel{padding:24px!important;backdrop-filter:blur(14px)}
+.notes-form textarea{min-height:260px!important}
+.note-card{background:rgba(8,16,35,.66)!important;border-color:rgba(145,166,218,.16)!important}
+.note-card h3{font-size:16px!important}
+.note-content{font-size:13px!important;color:#b9c6e1!important}
+.calendar-shell{max-width:1500px!important;padding-left:clamp(18px,3vw,42px)!important;padding-right:clamp(18px,3vw,42px)!important}
+.calendar-grid{gap:13px!important}
+.day-card{min-height:230px!important;padding:17px!important}
+.week-session{background:rgba(8,16,35,.7)!important}
+.container:has(.timer-card) .timer-card{border-radius:28px!important}
+.container:has(.timer-card) .focus-clock{filter:drop-shadow(0 14px 30px rgba(130,82,255,.15))}
+.container:has(.brand){border-radius:26px!important;padding:42px!important}
+header:not(.topbar){background:rgba(13,19,43,.92)!important}
+.form-card,.container:has(.brand){backdrop-filter:blur(18px)}
+a{color:#b9a4ff}
+a:hover{color:#e0d5ff}
+@media(max-width:900px){.notes-layout{grid-template-columns:1fr!important}.calendar-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:760px){body:after{display:none}.workspace-sidebar{border-bottom:1px solid var(--stroke)!important}.main,.notes-shell,.calendar-shell{padding:18px 14px!important}.notes-head h1{font-size:32px!important}.notes-panel{padding:18px!important}.calendar-grid{grid-template-columns:1fr!important}.v2-hero{border-radius:22px!important}.container:has(.brand){padding:30px 22px!important}}
