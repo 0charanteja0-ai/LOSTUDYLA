@@ -1,176 +1,163 @@
 # LOSTUDYLA
-Student Productivity Manager built using Python and Flask
-# 🚀 LOSTUDYLA – Student Productivity Manager
 
 **Plan smarter. Study better. Achieve more.**
 
-LOSTUDYLA is a web-based student productivity management application designed to help students organize their academic activities, manage assignments, plan study sessions, and improve focus through a Pomodoro timer.
+LOSTUDYLA is a personal student productivity workspace built with Flask and PostgreSQL. It brings academic task management, study planning, personal notes, focus sessions, and progress tracking into one account-based application.
 
-Built using Python, Flask, Neon PostgreSQL, HTML, CSS, and JavaScript, LOSTUDYLA brings essential student productivity tools together in one account-based platform.
+## Features
 
----
+### Personal dashboard
+- Overview of assignment progress and study activity.
+- Weekly productivity summary.
+- Daily study goal progress.
+- Quick access to the main workspace tools.
 
-## ✨ Features
+### Assignments
+- Create, edit, and delete assignments.
+- Store subject, deadline, and priority information.
+- Mark assignments as complete or pending.
+- View upcoming work and progress.
 
-### 📊 Personal Dashboard
-- View total, completed, and pending assignments.
-- Track assignment productivity percentage.
-- Monitor daily and total study time.
-- View weekly productivity statistics.
-- Track Pomodoro focus sessions.
-- View upcoming assignment deadlines.
+### Study schedule and weekly planner
+- Create study sessions with a subject, date, and time range.
+- Edit, delete, and complete scheduled sessions.
+- View the current week from Monday through Sunday.
+- Keep each user's schedule separate.
 
-### 📝 Assignment Management
-- Add new assignments.
-- Edit assignment details.
-- Delete assignments.
-- Track assignment completion status.
-- Set assignment priorities and deadlines.
+### Focus timer
+- Choose a custom focus duration from 1 to 180 minutes.
+- Start, pause, resume, and reset a focus session.
+- Switch between focus, short-break, and long-break modes.
+- Save completed focus sessions and track accumulated focus time.
 
-### 📅 Study Schedule
-- Create personalized study sessions.
-- Set subjects, dates, and time slots.
-- Edit and delete study sessions.
-- Mark study sessions as completed.
-- Track completed study time.
+### Personal study notes
+- Create, edit, and delete notes.
+- Add a subject or tag to each note.
+- Search notes from the notes page.
+- Keep notes private to the signed-in account.
 
-### ⏱️ Pomodoro Focus Timer
-- Configurable focus sessions from 1 to 180 minutes.
-- 5-minute short breaks and 15-minute long breaks.
-- Start, pause, resume, and reset controls.
-- Save completed focus sessions using the selected duration.
-- Track saved focus sessions and total focus minutes from the database.
+### Account and navigation
+- User registration, login, and logout.
+- Passwords stored as secure password hashes.
+- Shared workspace sidebar across signed-in pages.
+- Responsive layout for desktop and smaller screens.
 
-### 🔐 User Authentication
-- User registration and login.
-- Password hashing.
-- Individual user accounts.
-- User-specific assignments and study schedules.
+## Technology
 
----
-
-## 🛠️ Technologies Used
-
-| Technology | Purpose |
+| Technology | Role |
 |---|---|
-| Python | Backend programming |
-| Flask | Web application framework |
-| Neon PostgreSQL | Cloud database |
-| HTML5 | Page structure |
-| CSS3 | Styling and responsive design |
-| JavaScript | Interactive timer functionality |
-| Git & GitHub | Version control and project hosting |
+| Python | Backend language |
+| Flask | Web framework and routing |
+| Neon PostgreSQL | Persistent relational database |
+| pg8000 | PostgreSQL driver |
+| HTML and CSS | Page structure and styling |
+| JavaScript | Interactive focus timer and note search |
+| Git and GitHub | Version control and collaboration |
+| Vercel | Hosting platform |
 
----
-
-## 📂 Project Structure
+## Project structure
 
 ```text
 LOSTUDYLA/
-│
 ├── app.py
 ├── database.py
 ├── requirements.txt
 ├── .python-version
 ├── .gitignore
+├── README.md
 ├── static/
+│   ├── favicon.svg
+│   ├── og-image.png
 │   └── lostudyla-v2.css
-│
 └── templates/
-    ├── dashboard.html
-    ├── signup.html
+    ├── _sidebar.html
+    ├── home.html
     ├── login.html
+    ├── signup.html
+    ├── dashboard.html
     ├── assignments.html
     ├── edit_assignment.html
     ├── schedule.html
     ├── edit_session.html
-    └── pomodoro.html
+    ├── calendar.html
+    ├── pomodoro.html
+    └── notes.html
 ```
 
----
-
-## ⚙️ Installation and Setup
-
-Follow these steps to run LOSTUDYLA locally.
+## Run locally on Windows
 
 ### 1. Clone the repository
 
-```bash
+```powershell
 git clone https://github.com/0charanteja0-ai/LOSTUDYLA.git
-```
-
-### 2. Navigate into the project folder
-
-```bash
 cd LOSTUDYLA
 ```
 
-### 3. Create a virtual environment
-
-```bash
-python -m venv venv
-```
-
-### 4. Activate the virtual environment
-
-**Windows:**
+### 2. Create and activate a virtual environment
 
 ```powershell
-.\venv\Scripts\activate
+python -m venv venv
+.\venv\Scripts\Activate.ps1
 ```
 
-### 5. Install dependencies
+If PowerShell blocks activation, use the Python executable directly from `venv\Scripts\python.exe` or follow your machine's PowerShell execution-policy guidance.
 
-```bash
-pip install -r requirements.txt
+### 3. Install dependencies
+
+```powershell
+python -m pip install -r requirements.txt
 ```
 
-### 6. Run the application
+### 4. Configure environment variables
 
-```bash
+Create a local `.env` file in the project root. Add your own Neon PostgreSQL connection string and a long, random secret key:
+
+```env
+DATABASE_URL=your_neon_postgresql_connection_string
+SECRET_KEY=replace_with_a_long_random_secret
+```
+
+Do not commit `.env`, database credentials, or secret keys. The application intentionally stops at startup if `SECRET_KEY` is missing.
+
+### 5. Start the application
+
+```powershell
 python app.py
 ```
 
-### 7. Open in your browser
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser.
 
-```text
-http://127.0.0.1:5000
-```
+## Main application routes
 
----
+| Page | Route |
+|---|---|
+| Homepage | `/` |
+| Sign up | `/signup` |
+| Login | `/login` |
+| Dashboard | `/dashboard` |
+| Assignments | `/assignments` |
+| Study schedule | `/schedule` |
+| Weekly planner | `/calendar` |
+| Focus timer | `/pomodoro` |
+| Study notes | `/notes` |
 
-## 🎯 Project Objective
+## Database and privacy
 
-The main objective of LOSTUDYLA is to help students improve their academic organization and productivity by combining assignment management, study planning, progress tracking, and focused study sessions in one application.
+The application uses Neon PostgreSQL. Tables are created with additive `CREATE TABLE IF NOT EXISTS` statements. User-owned records are queried using the signed-in user's ID so one account cannot access another account's assignments, sessions, or notes through normal application routes.
 
----
+Use a separate development database when testing schema or data changes. Never place production credentials in source code or commit database exports.
 
-## 🌐 Deployment
+## Project status
 
-LOSTUDYLA is deployed on Vercel and uses Neon PostgreSQL for persistent account-based data. Configure `DATABASE_URL` and `SECRET_KEY` as environment variables; never commit `.env` files or database credentials.
+LOSTUDYLA 2.0 is being developed on the `lostudyla-2.0-redesign` branch. Review and test the branch before merging it into the production branch. A successful code commit or preview build alone does not mean every application workflow has been runtime-tested.
 
-## 🎨 LOSTUDYLA 2.0
+## Developer
 
-The 2.0 design foundation introduces a responsive dark interface with violet and cyan accents, updated cards and forms, and a configurable focus timer. The existing account, assignment, study schedule, and Pomodoro database structure is retained.
+**Charan Teja**  
+B.Tech — Computer Science and Engineering (AI & ML), SRM University-AP
 
----
-
-## 👨‍💻 Developer
-
-**Charan Teja**
-
-Computer Science and Engineering – Artificial Intelligence & Machine Learning
-
-SRM University-AP
-
-**GitHub:** https://github.com/0charanteja0-ai
-
----
-
-## 📄 License
-
-This project is currently available for educational and portfolio demonstration purposes.
+GitHub: [0charanteja0-ai](https://github.com/0charanteja0-ai)
 
 ---
 
-⭐ If you find LOSTUDYLA useful, consider giving this repository a star!
+Made to help students build consistent study habits and manage their academic work in one place.
