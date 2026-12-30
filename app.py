@@ -25,8 +25,26 @@ if not app.secret_key:
 
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
-    SESSION_COOKIE_SAMESITE="Lax"
+    SESSION_COOKIE_SAMESITE="Lax",
+    PERMANENT_SESSION_LIFETIME=timedelta(days=7),
+    MAX_CONTENT_LENGTH=2 * 1024 * 1024
 )
+
+@app.after_request
+def add_security_headers(response):
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault(
+        "Permissions-Policy",
+        "camera=(), microphone=(), geolocation=()"
+    )
+    if request.is_secure or os.getenv("RENDER"):
+        response.headers.setdefault(
+            "Strict-Transport-Security",
+            "max-age=31536000; includeSubDomains"
+        )
+    return response
 
 if os.getenv("RENDER"):
     app.config["SESSION_COOKIE_SECURE"] = True
@@ -85,12 +103,20 @@ def sitemap():
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
     if request.method == "POST":
-        name = request.form["name"].strip()
-        email = request.form["email"].strip().lower()
-        password = request.form["password"]
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
 
         if not name or not email or not password:
             flash("Please fill in all fields.")
+            return redirect(url_for("signup"))
+
+        if len(name) > 100 or len(email) > 254 or len(password) < 8 or len(password) > 128:
+            flash("Use a name under 100 characters, a valid email, and a password between 8 and 128 characters.")
+            return redirect(url_for("signup"))
+
+        if "@" not in email or "." not in email.rsplit("@", 1)[-1]:
+            flash("Please enter a valid email address.")
             return redirect(url_for("signup"))
 
         conn = get_db_connection()
@@ -126,8 +152,12 @@ def signup():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        email = request.form["email"].strip().lower()
-        password = request.form["password"]
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+
+        if not email or not password:
+            flash("Enter your email and password.")
+            return render_template("login.html")
 
         conn = get_db_connection()
 
@@ -141,6 +171,7 @@ def login():
 
         if user and check_password_hash(user["password"], password):
             session.clear()
+            session.permanent = True
             session["user_id"] = user["id"]
             session["user_name"] = user["name"]
             return redirect(url_for("dashboard"))
@@ -328,6 +359,51 @@ def dashboard():
     )
 
 
+# WEEKLY PLANNER
+
+@app.route("/calendar")
+def calendar():
+    if not login_required():
+        return redirect(url_for("login"))
+
+    today = date.today()
+    monday = today - timedelta(days=today.weekday())
+    week_days = [monday + timedelta(days=offset) for offset in range(7)]
+    week_start = week_days[0].isoformat()
+    week_end = week_days[-1].isoformat()
+
+    conn = get_db_connection()
+    try:
+        sessions = conn.execute(
+            """SELECT * FROM study_schedule
+               WHERE user_id = %s AND study_date >= %s AND study_date <= %s
+               ORDER BY study_date ASC, start_time ASC""",
+            (session["user_id"], week_start, week_end)
+        ).fetchall()
+    finally:
+        conn.close()
+
+    sessions_by_day = {day.isoformat(): [] for day in week_days}
+    for item in sessions:
+        sessions_by_day.setdefault(str(item["study_date"]), []).append(item)
+
+    days = [{
+        "date": day.isoformat(),
+        "label": day.strftime("%A"),
+        "short_date": day.strftime("%d %b"),
+        "is_today": day == today,
+        "sessions": sessions_by_day.get(day.isoformat(), [])
+    } for day in week_days]
+
+    return render_template(
+        "calendar.html",
+        days=days,
+        week_start=week_days[0].strftime("%d %b %Y"),
+        week_end=week_days[-1].strftime("%d %b %Y"),
+        user_name=session["user_name"]
+    )
+
+
 # POMODORO TIMER
 
 @app.route("/pomodoro")
@@ -335,9 +411,23 @@ def pomodoro():
     if not login_required():
         return redirect(url_for("login"))
 
+    conn = get_db_connection()
+    try:
+        stats = conn.execute(
+            """SELECT COUNT(*) AS total_count,
+                      COALESCE(SUM(duration_minutes), 0) AS total_minutes
+               FROM pomodoro_sessions
+               WHERE user_id = %s""",
+            (session["user_id"],)
+        ).fetchone()
+    finally:
+        conn.close()
+
     return render_template(
         "pomodoro.html",
-        user_name=session["user_name"]
+        user_name=session["user_name"],
+        completed_sessions=stats["total_count"],
+        completed_focus_minutes=stats["total_minutes"]
     )
 
 
@@ -350,12 +440,15 @@ def save_pomodoro():
         }), 401
 
     data = request.get_json(silent=True) or {}
-    duration = data.get("duration_minutes")
+    try:
+        duration = int(data.get("duration_minutes", 0))
+    except (TypeError, ValueError):
+        duration = 0
 
-    if duration != 25:
+    if duration < 1 or duration > 180:
         return jsonify({
             "success": False,
-            "message": "Invalid focus session duration."
+            "message": "Choose a focus duration between 1 and 180 minutes."
         }), 400
 
     conn = get_db_connection()
@@ -367,7 +460,7 @@ def save_pomodoro():
                VALUES (%s, %s, %s)""",
             (
                 session["user_id"],
-                25,
+                duration,
                 datetime.now().isoformat(timespec="seconds")
             )
         )
@@ -394,14 +487,21 @@ def assignments():
     conn = get_db_connection()
 
     if request.method == "POST":
-        title = request.form["title"].strip()
-        subject = request.form["subject"].strip()
-        deadline = request.form["deadline"]
-        priority = request.form["priority"]
+        title = request.form.get("title", "").strip()
+        subject = request.form.get("subject", "").strip()
+        deadline = request.form.get("deadline", "").strip()
+        priority = request.form.get("priority", "Medium")
 
-        if not title or not subject or not deadline:
+        try:
+            date.fromisoformat(deadline)
+        except ValueError:
             conn.close()
-            flash("Please fill in all assignment fields.")
+            flash("Please choose a valid assignment deadline.")
+            return redirect(url_for("assignments"))
+
+        if not title or not subject or len(title) > 160 or len(subject) > 100:
+            conn.close()
+            flash("Add a title and subject within the allowed length.")
             return redirect(url_for("assignments"))
 
         if priority not in ["Low", "Medium", "High"]:
@@ -455,14 +555,21 @@ def edit_assignment(assignment_id):
         return redirect(url_for("assignments"))
 
     if request.method == "POST":
-        title = request.form["title"].strip()
-        subject = request.form["subject"].strip()
-        deadline = request.form["deadline"]
-        priority = request.form["priority"]
+        title = request.form.get("title", "").strip()
+        subject = request.form.get("subject", "").strip()
+        deadline = request.form.get("deadline", "").strip()
+        priority = request.form.get("priority", "Medium")
 
-        if not title or not subject or not deadline:
+        try:
+            date.fromisoformat(deadline)
+        except ValueError:
             conn.close()
-            flash("Please fill in all fields.")
+            flash("Please choose a valid assignment deadline.")
+            return redirect(url_for("edit_assignment", assignment_id=assignment_id))
+
+        if not title or not subject or len(title) > 160 or len(subject) > 100:
+            conn.close()
+            flash("Add a title and subject within the allowed length.")
             return redirect(
                 url_for("edit_assignment", assignment_id=assignment_id)
             )
@@ -553,14 +660,23 @@ def schedule():
     conn = get_db_connection()
 
     if request.method == "POST":
-        subject = request.form["subject"].strip()
-        study_date = request.form["study_date"]
-        start_time = request.form["start_time"]
-        end_time = request.form["end_time"]
+        subject = request.form.get("subject", "").strip()
+        study_date = request.form.get("study_date", "").strip()
+        start_time = request.form.get("start_time", "").strip()
+        end_time = request.form.get("end_time", "").strip()
 
-        if not all([subject, study_date, start_time, end_time]):
+        try:
+            date.fromisoformat(study_date)
+            datetime.strptime(start_time, "%H:%M")
+            datetime.strptime(end_time, "%H:%M")
+        except ValueError:
             conn.close()
-            flash("Please fill in all schedule fields.")
+            flash("Choose a valid date and start/end time.")
+            return redirect(url_for("schedule"))
+
+        if not subject or len(subject) > 100:
+            conn.close()
+            flash("Add a subject within 100 characters.")
             return redirect(url_for("schedule"))
 
         if start_time >= end_time:
@@ -662,14 +778,23 @@ def edit_session(session_id):
         return redirect(url_for("schedule"))
 
     if request.method == "POST":
-        subject = request.form["subject"].strip()
-        study_date = request.form["study_date"]
-        start_time = request.form["start_time"]
-        end_time = request.form["end_time"]
+        subject = request.form.get("subject", "").strip()
+        study_date = request.form.get("study_date", "").strip()
+        start_time = request.form.get("start_time", "").strip()
+        end_time = request.form.get("end_time", "").strip()
 
-        if not all([subject, study_date, start_time, end_time]):
+        try:
+            date.fromisoformat(study_date)
+            datetime.strptime(start_time, "%H:%M")
+            datetime.strptime(end_time, "%H:%M")
+        except ValueError:
             conn.close()
-            flash("Please fill in all fields.")
+            flash("Choose a valid date and start/end time.")
+            return redirect(url_for("edit_session", session_id=session_id))
+
+        if not subject or len(subject) > 100:
+            conn.close()
+            flash("Add a subject within 100 characters.")
             return redirect(
                 url_for("edit_session", session_id=session_id)
             )
@@ -721,6 +846,93 @@ def delete_session(session_id):
 
     flash("Study session deleted successfully!")
     return redirect(url_for("schedule"))
+
+
+# STUDY NOTES
+
+@app.route("/notes", methods=["GET", "POST"])
+def notes():
+    if not login_required():
+        return redirect(url_for("login"))
+
+    user_id = session["user_id"]
+    conn = get_db_connection()
+
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        subject = request.form.get("subject", "").strip()
+        content = request.form.get("content", "").strip()
+
+        if not title or not content:
+            conn.close()
+            flash("Please add a title and note content.")
+            return redirect(url_for("notes"))
+
+        if len(title) > 160 or len(subject) > 100 or len(content) > 20000:
+            conn.close()
+            flash("Please keep the title, subject, and note within the allowed length.")
+            return redirect(url_for("notes"))
+
+        conn.execute(
+            """INSERT INTO study_notes (user_id, title, subject, content, updated_at)
+               VALUES (%s, %s, %s, %s, %s)""",
+            (user_id, title, subject, content,
+             datetime.now().isoformat(timespec="seconds"))
+        )
+        conn.commit()
+        conn.close()
+        flash("Study note saved.")
+        return redirect(url_for("notes"))
+
+    items = conn.execute(
+        """SELECT id, title, subject, content, updated_at
+           FROM study_notes WHERE user_id = %s
+           ORDER BY updated_at DESC, id DESC""",
+        (user_id,)
+    ).fetchall()
+    conn.close()
+    return render_template("notes.html", items=items, user_name=session.get("user_name", "Student"))
+
+
+@app.route("/edit-note/<int:note_id>", methods=["POST"])
+def edit_note(note_id):
+    if not login_required():
+        return redirect(url_for("login"))
+
+    title = request.form.get("title", "").strip()
+    subject = request.form.get("subject", "").strip()
+    content = request.form.get("content", "").strip()
+    if not title or not content or len(title) > 160 or len(subject) > 100 or len(content) > 20000:
+        flash("Please check your note fields and try again.")
+        return redirect(url_for("notes"))
+
+    conn = get_db_connection()
+    conn.execute(
+        """UPDATE study_notes SET title=%s, subject=%s, content=%s, updated_at=%s
+           WHERE id=%s AND user_id=%s""",
+        (title, subject, content, datetime.now().isoformat(timespec="seconds"),
+         note_id, session["user_id"])
+    )
+    conn.commit()
+    conn.close()
+    flash("Study note updated.")
+    return redirect(url_for("notes"))
+
+
+@app.route("/delete-note/<int:note_id>", methods=["POST"])
+def delete_note(note_id):
+    if not login_required():
+        return redirect(url_for("login"))
+
+    conn = get_db_connection()
+    conn.execute(
+        "DELETE FROM study_notes WHERE id=%s AND user_id=%s",
+        (note_id, session["user_id"])
+    )
+    conn.commit()
+    conn.close()
+    flash("Study note deleted.")
+    return redirect(url_for("notes"))
 
 
 # LOGOUT

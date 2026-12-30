@@ -6,10 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LOSTUDYLA | Assignments</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-
     <style>
         * {
             box-sizing: border-box;
@@ -325,9 +321,10 @@
             }
         }
     </style>
-</head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='lostudyla-v2.css') }}">\n</head>
 
 <body>
+{% include '_sidebar.html' %}
 
 <header>
     <h2><span class="brand-icon">✦</span> LOSTUDYLA</h2>
