@@ -582,6 +582,10 @@
             <span class="nav-icon">▦</span> Study Schedule
         </a>
 
+        <a href="{{ url_for('calendar') }}">
+            <span class="nav-icon">▦</span> Weekly Planner
+        </a>
+
         <a href="{{ url_for('pomodoro') }}">
             <span class="nav-icon">◷</span> Pomodoro Timer
         </a>
@@ -604,7 +608,7 @@
 
         <div class="topbar">
             <div>
-                <div class="eyebrow">WEDNESDAY • YOUR WORKSPACE</div>
+                <div class="eyebrow">{{ weekly_productivity[0]['day'] }} – {{ weekly_productivity[6]['day'] }} • YOUR WORKSPACE</div>
                 <h1>Welcome back, {{ user_name }}.</h1>
                 <p class="welcome">A little progress every day adds up. Let's make today count.</p>
             </div>
