@@ -740,6 +740,93 @@ def delete_session(session_id):
     return redirect(url_for("schedule"))
 
 
+# STUDY NOTES
+
+@app.route("/notes", methods=["GET", "POST"])
+def notes():
+    if not login_required():
+        return redirect(url_for("login"))
+
+    user_id = session["user_id"]
+    conn = get_db_connection()
+
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        subject = request.form.get("subject", "").strip()
+        content = request.form.get("content", "").strip()
+
+        if not title or not content:
+            conn.close()
+            flash("Please add a title and note content.")
+            return redirect(url_for("notes"))
+
+        if len(title) > 160 or len(subject) > 100 or len(content) > 20000:
+            conn.close()
+            flash("Please keep the title, subject, and note within the allowed length.")
+            return redirect(url_for("notes"))
+
+        conn.execute(
+            """INSERT INTO study_notes (user_id, title, subject, content, updated_at)
+               VALUES (%s, %s, %s, %s, %s)""",
+            (user_id, title, subject, content,
+             datetime.now().isoformat(timespec="seconds"))
+        )
+        conn.commit()
+        conn.close()
+        flash("Study note saved.")
+        return redirect(url_for("notes"))
+
+    items = conn.execute(
+        """SELECT id, title, subject, content, updated_at
+           FROM study_notes WHERE user_id = %s
+           ORDER BY updated_at DESC, id DESC""",
+        (user_id,)
+    ).fetchall()
+    conn.close()
+    return render_template("notes.html", items=items, user_name=session.get("user_name", "Student"))
+
+
+@app.route("/edit-note/<int:note_id>", methods=["POST"])
+def edit_note(note_id):
+    if not login_required():
+        return redirect(url_for("login"))
+
+    title = request.form.get("title", "").strip()
+    subject = request.form.get("subject", "").strip()
+    content = request.form.get("content", "").strip()
+    if not title or not content or len(title) > 160 or len(subject) > 100 or len(content) > 20000:
+        flash("Please check your note fields and try again.")
+        return redirect(url_for("notes"))
+
+    conn = get_db_connection()
+    conn.execute(
+        """UPDATE study_notes SET title=%s, subject=%s, content=%s, updated_at=%s
+           WHERE id=%s AND user_id=%s""",
+        (title, subject, content, datetime.now().isoformat(timespec="seconds"),
+         note_id, session["user_id"])
+    )
+    conn.commit()
+    conn.close()
+    flash("Study note updated.")
+    return redirect(url_for("notes"))
+
+
+@app.route("/delete-note/<int:note_id>", methods=["POST"])
+def delete_note(note_id):
+    if not login_required():
+        return redirect(url_for("login"))
+
+    conn = get_db_connection()
+    conn.execute(
+        "DELETE FROM study_notes WHERE id=%s AND user_id=%s",
+        (note_id, session["user_id"])
+    )
+    conn.commit()
+    conn.close()
+    flash("Study note deleted.")
+    return redirect(url_for("notes"))
+
+
 # LOGOUT
 
 @app.route("/logout")
