@@ -20,7 +20,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:440px){.stats{grid-template-columns:1fr!important}.v2-goal{width:100%}.v2-hero-actions>a{width:100%}.v2-orbit{transform:scale(.88);margin:-8px -18px}.form-grid{grid-template-columns:1fr!important}.actions button,.actions .button{flex:1;text-align:center}}
 
 /* Persistent workspace navigation shared by every signed-in page */
-.workspace-sidebar,.layout>.sidebar{position:fixed!important;inset:0 auto 0 0!important;height:100vh!important;overflow-y:auto;z-index:1000;width:255px!important}
+.workspace-sidebar,.layout>.sidebar{position:fixed!important;inset:0 auto 0 0!important;height:100vh!important;overflow-y:auto;z-index:1000;width:255px!important;min-width:255px!important}
 .workspace-sidebar .logo{display:block;color:#f1f5ff}
 body:has(>.workspace-sidebar){padding-left:255px}
 .layout>.main{margin-left:255px!important}
