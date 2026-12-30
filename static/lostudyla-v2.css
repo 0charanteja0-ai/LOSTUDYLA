@@ -59,3 +59,13 @@ form button[type=submit]{min-height:44px}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Circular focus progress dial */
+.focus-clock{--timer-progress:100%;position:relative;z-index:1;width:clamp(245px,32vw,340px);aspect-ratio:1;display:grid;place-items:center;margin:0 auto 30px;border-radius:50%;background:conic-gradient(from -90deg,#a56bff var(--timer-progress),rgba(139,155,201,.14) var(--timer-progress));box-shadow:0 0 55px rgba(130,82,255,.16),inset 0 0 25px rgba(255,255,255,.025)}
+.focus-clock:before{content:"";position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#1d2a52,#0c1731 72%);border:1px solid rgba(164,181,229,.16)}
+.focus-clock:after{content:"";position:absolute;inset:18px;border-radius:50%;border:1px dashed rgba(164,181,229,.14);pointer-events:none}
+.focus-clock .timer{z-index:1;margin:0;font-size:clamp(54px,8vw,92px)!important;letter-spacing:1px}
+.container:has(.brand){max-width:440px!important}
+.container:has(.brand) .brand{margin-bottom:26px}
+.container:has(.brand) .logo{font-size:30px}
+@media(max-width:760px){.focus-clock{width:min(76vw,290px);margin-bottom:24px}.focus-clock .timer{font-size:clamp(48px,12vw,72px)!important}}
