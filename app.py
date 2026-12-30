@@ -25,8 +25,26 @@ if not app.secret_key:
 
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
-    SESSION_COOKIE_SAMESITE="Lax"
+    SESSION_COOKIE_SAMESITE="Lax",
+    PERMANENT_SESSION_LIFETIME=timedelta(days=7),
+    MAX_CONTENT_LENGTH=2 * 1024 * 1024
 )
+
+@app.after_request
+def add_security_headers(response):
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault(
+        "Permissions-Policy",
+        "camera=(), microphone=(), geolocation=()"
+    )
+    if request.is_secure or os.getenv("RENDER"):
+        response.headers.setdefault(
+            "Strict-Transport-Security",
+            "max-age=31536000; includeSubDomains"
+        )
+    return response
 
 if os.getenv("RENDER"):
     app.config["SESSION_COOKIE_SECURE"] = True
@@ -85,12 +103,20 @@ def sitemap():
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
     if request.method == "POST":
-        name = request.form["name"].strip()
-        email = request.form["email"].strip().lower()
-        password = request.form["password"]
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
 
         if not name or not email or not password:
             flash("Please fill in all fields.")
+            return redirect(url_for("signup"))
+
+        if len(name) > 100 or len(email) > 254 or len(password) < 8 or len(password) > 128:
+            flash("Use a name under 100 characters, a valid email, and a password between 8 and 128 characters.")
+            return redirect(url_for("signup"))
+
+        if "@" not in email or "." not in email.rsplit("@", 1)[-1]:
+            flash("Please enter a valid email address.")
             return redirect(url_for("signup"))
 
         conn = get_db_connection()
@@ -126,8 +152,12 @@ def signup():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        email = request.form["email"].strip().lower()
-        password = request.form["password"]
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+
+        if not email or not password:
+            flash("Enter your email and password.")
+            return render_template("login.html")
 
         conn = get_db_connection()
 
