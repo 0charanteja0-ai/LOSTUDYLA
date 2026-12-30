@@ -1,97 +1,78 @@
+<div align="center">
+
 # LOSTUDYLA
 
-**Plan smarter. Study better. Achieve more.**
+**Your personal study workspace. Plan smarter. Focus deeper. Make progress visible.**
 
-LOSTUDYLA is a personal student productivity workspace built with Flask and PostgreSQL. It brings academic task management, study planning, personal notes, focus sessions, and progress tracking into one account-based application.
+A focused student productivity app for assignments, study schedules, weekly planning, notes, and timed focus sessions.
+
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/Flask-Web%20App-000000?logo=flask)](https://flask.palletsprojects.com/)
+[![PostgreSQL](https://img.shields.io/badge/Database-Neon%20PostgreSQL-00E599)](https://neon.tech/)
+[![License](https://img.shields.io/badge/License-See%20Repository-lightgrey)](#)
+
+</div>
+
+---
+
+## What is LOSTUDYLA?
+
+LOSTUDYLA brings the everyday parts of student life into one private workspace. Each account has its own academic records, so assignments, study sessions, and notes stay associated with the signed-in student.
 
 ## Features
 
-### Personal dashboard
-- Overview of assignment progress and study activity.
-- Weekly productivity summary.
-- Daily study goal progress.
-- Quick access to the main workspace tools.
-
-### Assignments
-- Create, edit, and delete assignments.
-- Store subject, deadline, and priority information.
-- Mark assignments as complete or pending.
-- View upcoming work and progress.
-
-### Study schedule and weekly planner
-- Create study sessions with a subject, date, and time range.
-- Edit, delete, and complete scheduled sessions.
-- View the current week from Monday through Sunday.
-- Keep each user's schedule separate.
-
-### Focus timer
-- Choose a custom focus duration from 1 to 180 minutes.
-- Start, pause, resume, and reset a focus session.
-- View a circular live progress dial and use Space to start/pause or R to reset.
-- Switch between focus, short-break, and long-break modes.
-- Save completed focus sessions and track accumulated focus time.
-
-### Personal study notes
-- Create, edit, and delete notes.
-- Add a subject or tag to each note.
-- Search notes from the notes page.
-- Keep notes private to the signed-in account.
-
-### Account and navigation
-- User registration, login, and logout.
-- Passwords stored as secure password hashes.
-- Shared workspace sidebar across signed-in pages.
-- Responsive layout for desktop and smaller screens.
-
-## Technology
-
-| Technology | Role |
+| Workspace | What you can do |
 |---|---|
-| Python | Backend language |
-| Flask | Web framework and routing |
-| Neon PostgreSQL | Persistent relational database |
-| pg8000 | PostgreSQL driver |
-| HTML and CSS | Page structure and styling |
-| JavaScript | Interactive focus timer and note search |
-| Git and GitHub | Version control and collaboration |
-| Vercel | Hosting platform |
+| Dashboard | Review assignment progress, study activity, weekly summaries, and today's sessions. |
+| Assignments | Add, edit, complete, and delete tasks with subjects, deadlines, and priorities. |
+| Study schedule | Plan sessions by date and time, then mark them complete. |
+| Weekly planner | See the current Monday–Sunday schedule in one view. |
+| Focus timer | Set a focus duration from 1–180 minutes, pause/resume/reset, and save completed sessions. |
+| Study notes | Create, search, edit, and delete personal notes. |
+| Accounts | Register, sign in, and keep each student's records isolated. |
 
-## Project structure
+## Built with
+
+- **Backend:** Python, Flask
+- **Database:** Neon PostgreSQL
+- **Database driver:** pg8000
+- **Frontend:** HTML, CSS, JavaScript
+- **Deployment target:** Vercel
+- **Quality checks:** GitHub Actions, Python compile checks, Jinja template parsing
+
+## Repository layout
+
+The root is intentionally kept small. Application pages and assets live in their own folders.
 
 ```text
 LOSTUDYLA/
-├── app.py
-├── database.py
-├── requirements.txt
-├── .python-version
+├── .github/
+│   └── workflows/       # Automated checks
+├── static/              # Shared styles, favicon, social preview image
+├── templates/           # Flask/Jinja pages and shared navigation
+├── app.py               # Flask routes and application entry point
+├── database.py          # PostgreSQL connection and schema helpers
+├── requirements.txt     # Python dependencies
+├── .env.example         # Environment-variable template
+├── .python-version      # Python runtime
 ├── .gitignore
-├── README.md
-├── static/
-│   ├── favicon.svg
-│   ├── og-image.png
-│   └── lostudyla-v2.css
-└── templates/
-    ├── _sidebar.html
-    ├── home.html
-    ├── login.html
-    ├── signup.html
-    ├── dashboard.html
-    ├── assignments.html
-    ├── edit_assignment.html
-    ├── schedule.html
-    ├── edit_session.html
-    ├── calendar.html
-    ├── pomodoro.html
-    └── notes.html
+└── README.md
 ```
 
-## Run locally on Windows
+## Run locally (Windows / PowerShell)
 
-### 1. Clone the repository
+### 1. Get the code
 
 ```powershell
 git clone https://github.com/0charanteja0-ai/LOSTUDYLA.git
 cd LOSTUDYLA
+```
+
+To work on the current redesign branch:
+
+```powershell
+git switch lostudyla-2.0-redesign
+git pull origin lostudyla-2.0-redesign
 ```
 
 ### 2. Create and activate a virtual environment
@@ -101,38 +82,36 @@ python -m venv venv
 .\venv\Scripts\Activate.ps1
 ```
 
-If PowerShell blocks activation, use the Python executable directly from `venv\Scripts\python.exe` or follow your machine's PowerShell execution-policy guidance.
-
-### 3. Install dependencies
+### 3. Install packages
 
 ```powershell
 python -m pip install -r requirements.txt
 ```
 
-### 4. Configure environment variables
+### 4. Set environment variables
 
-Create a local `.env` file in the project root. Add your own Neon PostgreSQL connection string and a long, random secret key:
+Copy `.env.example` to a new file named `.env` and enter your own values:
 
 ```env
 DATABASE_URL=your_neon_postgresql_connection_string
-SECRET_KEY=replace_with_a_long_random_secret
+SECRET_KEY=use_a_long_random_secret_value
 ```
 
-Do not commit `.env`, database credentials, or secret keys. The application intentionally stops at startup if `SECRET_KEY` is missing.
+Keep `.env` private. It is ignored by Git and must never be committed. Use a development database when testing changes.
 
-### 5. Start the application
+### 5. Start Flask
 
 ```powershell
 python app.py
 ```
 
-Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser.
+Open http://127.0.0.1:5000 in your browser.
 
-## Main application routes
+## Main pages
 
-| Page | Route |
+| Page | URL |
 |---|---|
-| Homepage | `/` |
+| Home | `/` |
 | Sign up | `/signup` |
 | Login | `/login` |
 | Dashboard | `/dashboard` |
@@ -142,27 +121,32 @@ Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser.
 | Focus timer | `/pomodoro` |
 | Study notes | `/notes` |
 
-## Database and privacy
+## Data and security notes
 
-The application uses Neon PostgreSQL. Tables are created with additive `CREATE TABLE IF NOT EXISTS` statements. User-owned records are queried using the signed-in user's ID so one account cannot access another account's assignments, sessions, or notes through normal application routes.
+- Passwords are stored as password hashes, not plain text.
+- User-owned records are queried with the authenticated user's ID.
+- Database credentials and the Flask secret key belong in environment variables.
+- Do not commit production credentials, database exports, or personal data.
+- Schema setup uses additive table creation; use a separate development database for experiments.
 
-Use a separate development database when testing schema or data changes. Never place production credentials in source code or commit database exports.
+## Checks
 
-## Automated checks
+GitHub Actions runs the repository's automated checks for configured pushes and pull requests. These checks cover Python compilation and Jinja template syntax. They are not a substitute for manually testing sign-up, login, database operations, and every page against a development database.
 
-GitHub Actions runs on pushes to `main` and `lostudyla-2.0-redesign`, and on pull requests targeting `main`. The workflow installs the pinned Python dependencies, compiles the application modules, and parses the Jinja templates for syntax errors. These checks do not replace database-backed end-to-end testing.
+## Development status
 
-## Project status
+The redesign is being prepared on `lostudyla-2.0-redesign`. It should be reviewed and tested before merging into the production branch. No deployment or production-data change is implied by a commit to this branch.
 
-LOSTUDYLA 2.0 is being developed on the `lostudyla-2.0-redesign` branch. Review and test the branch before merging it into the production branch. A successful code commit or preview build alone does not mean every application workflow has been runtime-tested.
+## Maintainer
 
-## Developer
+**Charan Teja** · B.Tech, Computer Science and Engineering (AI & ML), SRM University-AP
 
-**Charan Teja**  
-B.Tech — Computer Science and Engineering (AI & ML), SRM University-AP
-
-GitHub: [0charanteja0-ai](https://github.com/0charanteja0-ai)
+GitHub: [@0charanteja0-ai](https://github.com/0charanteja0-ai)
 
 ---
 
-Made to help students build consistent study habits and manage their academic work in one place.
+<div align="center">
+
+Made for students who want a calmer, more organized way to study.
+
+</div>
