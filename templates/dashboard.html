@@ -600,8 +600,8 @@
 
         <div class="topbar">
             <div>
-                <div class="eyebrow">YOUR PERSONAL WORKSPACE</div>
-                <h1>Welcome back, {{ user_name }} 👋</h1>
+                <div class="eyebrow">WEDNESDAY • YOUR WORKSPACE</div>
+                <h1>Welcome back, {{ user_name }}.</h1>
                 <p class="welcome">A little progress every day adds up. Let's make today count.</p>
             </div>
 
@@ -609,6 +609,27 @@
                 ◷ &nbsp; {{ weekly_productivity[0]['day'] }} – {{ weekly_productivity[6]['day'] }}
             </div>
         </div>
+
+        <section class="v2-hero">
+            <div class="v2-hero-copy">
+                <span class="v2-pill"><span class="v2-pulse"></span> YOUR PERSONAL STUDY UNIVERSE</span>
+                <h2>Make today<br><em>count.</em></h2>
+                <p>Your goals are waiting. Organise your next move, protect your focus, and turn small sessions into real progress.</p>
+                <div class="v2-hero-actions">
+                    <a class="v2-cta" href="{{ url_for('pomodoro') }}">▶ Start a focus session</a>
+                    <a class="v2-ghost" href="{{ url_for('assignments') }}">＋ Add a task</a>
+                </div>
+                <div class="v2-goal">
+                    <div class="v2-goal-ring"><strong>{{ [goal_percentage, 100]|min }}%</strong></div>
+                    <div><small>DAILY STUDY GOAL</small><strong>{{ today_study_minutes }} / 300 min focused</strong><span>{{ [300 - today_study_minutes, 0]|max }} minutes to your 5-hour goal</span></div>
+                </div>
+            </div>
+            <div class="v2-orbit" aria-label="Study universe illustration">
+                <div class="v2-orbit-line orbit-one"></div><div class="v2-orbit-line orbit-two"></div><div class="v2-orbit-line orbit-three"></div>
+                <div class="v2-planet-core"><span>✦</span></div><i class="v2-moon moon-one"></i><i class="v2-moon moon-two"></i><i class="v2-moon moon-three"></i>
+                <div class="v2-orbit-caption">YOUR IDEAS. YOUR MOMENTUM. YOUR FUTURE.</div>
+            </div>
+        </section>
 
         {% with messages = get_flashed_messages() %}
             {% for message in messages %}
