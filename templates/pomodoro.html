@@ -380,8 +380,8 @@
             Focus Time
         </div>
 
-        <div class="timer" id="timer">
-            25:00
+        <div class="focus-clock" id="focusClock" style="--timer-progress:100%">
+            <div class="timer" id="timer" role="timer" aria-live="off">25:00</div>
         </div>
 
         <div class="timer-actions">
@@ -465,7 +465,7 @@ const completedCountDisplay=document.getElementById("completedCount"),focusMinut
 let focusDurationMinutes=25,currentMode="focus",remainingSeconds=1500,timerInterval=null,savingSession=false;
 let completedSessions=Number(completedCountDisplay.textContent)||0,completedFocusMinutes=Number(focusMinutesDisplay.textContent.trim())||0;
 function durationForMode(){return currentMode==="break"?5:currentMode==="longBreak"?15:focusDurationMinutes;}
-function updateDisplay(){const m=Math.floor(remainingSeconds/60),s=remainingSeconds%60;timerDisplay.textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");document.title=timerDisplay.textContent+" | LOSTUDYLA";}
+function updateDisplay(){const m=Math.floor(remainingSeconds/60),s=remainingSeconds%60;timerDisplay.textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");const total=Math.max(1,durationForMode()*60);document.getElementById("focusClock").style.setProperty("--timer-progress",((remainingSeconds/total)*100)+"%");document.title=timerDisplay.textContent+" | LOSTUDYLA";}
 function updateModeButtons(){focusButton.classList.toggle("active",currentMode==="focus");breakButton.classList.toggle("active",currentMode==="break");longBreakButton.classList.toggle("active",currentMode==="longBreak");modeLabel.textContent=currentMode==="focus"?"Focus Time":currentMode==="break"?"Short Break":"Long Break";}
 function stopTimer(){if(timerInterval!==null){clearInterval(timerInterval);timerInterval=null;}}
 function resetTimer(){stopTimer();remainingSeconds=durationForMode()*60;updateDisplay();}
@@ -481,6 +481,7 @@ startButton.addEventListener("click",startTimer);pauseButton.addEventListener("c
 focusButton.addEventListener("click",()=>setMode("focus"));breakButton.addEventListener("click",()=>setMode("break"));longBreakButton.addEventListener("click",()=>setMode("longBreak"));applyCustomMinutesButton.addEventListener("click",applyCustomDuration);
 customMinutesInput.addEventListener("keydown",event=>{if(event.key==="Enter")applyCustomDuration();});
 updateModeButtons();updateDisplay();
+document.addEventListener("keydown",event=>{if(event.target.matches("input,textarea,select")||event.altKey||event.ctrlKey||event.metaKey)return;if(event.code==="Space"){event.preventDefault();if(timerInterval===null)startTimer();else pauseTimer();}if(event.key.toLowerCase()==="r")resetTimer();});
 </script>
 
 </body>
