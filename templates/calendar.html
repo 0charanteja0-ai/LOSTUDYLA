@@ -9,6 +9,7 @@
 </style>
 </head>
 <body>
+{% include '_sidebar.html' %}
 <main class="calendar-shell">
 <header class="calendar-head"><div><div class="eyebrow">PLAN WITH INTENTION</div><h1>Weekly Planner</h1><p>{{ week_start }} — {{ week_end }} · Your scheduled study sessions</p></div><a class="v2-ghost" href="{{ url_for('dashboard') }}">← Dashboard</a></header>
 <section class="calendar-grid">
