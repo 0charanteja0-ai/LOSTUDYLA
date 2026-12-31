@@ -23,7 +23,8 @@ LOSTUDYLA is a student productivity web app that brings academic planning and fo
 - **Dashboard** — assignment progress, study activity, and weekly summaries.
 - **Assignments** — create, edit, complete, and remove tasks.
 - **Study schedule** — organise sessions by date and time.
-- **Weekly planner** — review the current week's study plan.
+- **Weekly planner** — move between weeks with sessions and deadlines together.
+- **Progress** — streaks, 14-day study time and time per subject, from real records.
 - **Focus timer** — configurable sessions with pause, resume, reset, and session tracking.
 - **Notes** — create, search, edit, and delete personal study notes.
 - **Accounts** — registration, login, and user-specific records.
@@ -65,12 +66,26 @@ python app.py
 
 Open http://127.0.0.1:5000.
 
+## Tests
+
+Tests need a disposable local PostgreSQL database. They empty its tables, and refuse to run against a remote host.
+
+```bash
+python -m pip install -r requirements-dev.txt
+TEST_DATABASE_URL="postgresql://postgres@127.0.0.1:5433/lostudyla_test?sslmode=disable" python -m pytest
+```
+
+## Database changes
+
+`database.py` applies additive, repeatable migrations on the first request: new columns, indexes and a `login_attempts` table. It never drops or rewrites data.
+
 ## Project structure
 
 ```text
 LOSTUDYLA/
 ├── .github/workflows/   # Automated checks
-├── static/              # CSS and static assets
+├── static/              # CSS, JavaScript, fonts and images
+├── tests/               # pytest suite
 ├── templates/           # Flask/Jinja pages
 ├── app.py               # Routes and application setup
 ├── database.py          # Database connection and schema
