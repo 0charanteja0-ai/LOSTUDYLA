@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_icons.html" import logo %}
+{% block body_class %}public{% endblock %}
+{% block body %}
+<header class="site-nav">
+  <a class="brand" href="{{ url_for('home') }}">{{ logo() }}<span>LOSTUDYLA</span></a>
+  <nav aria-label="Account">
+    <button class="btn btn-quiet" type="button" data-theme-toggle><span data-theme-label>Light mode</span></button>
+    {% block nav_links %}<a class="btn btn-quiet" href="{{ url_for('login') }}">Log in</a><a class="btn btn-primary" href="{{ url_for('signup') }}">Sign up free</a>{% endblock %}
+  </nav>
+</header>
+{% block main %}{% endblock %}
+<footer class="site-footer">© 2026 LOSTUDYLA. Built for students.</footer>
+{% endblock %}

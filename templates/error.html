@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_icons.html" import logo %}
+{% block title %}{{ title }} | LOSTUDYLA{% endblock %}
+{% block body_class %}public{% endblock %}
+{% block body %}
+<main class="auth"><section class="card error-card">
+  {{ logo() }}
+  <p class="error-code">{{ code }}</p>
+  <h1>{{ title }}</h1>
+  <p class="muted">{{ message }}</p>
+  <a class="btn btn-primary" href="{{ url_for('home') }}">Go to LOSTUDYLA</a>
+</section></main>
+{% endblock %}

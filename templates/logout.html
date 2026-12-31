@@ -1,0 +1,13 @@
+{% extends "public_base.html" %}
+{% block title %}Log out | LOSTUDYLA{% endblock %}
+{% block nav_links %}{% endblock %}
+{% block main %}
+<main class="auth"><section class="card">
+  <h1>Log out?</h1>
+  <form method="post" action="{{ url_for('logout') }}" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-primary" type="submit">Log out</button>
+    <a class="btn" href="{{ url_for('dashboard') }}">Stay logged in</a>
+  </form>
+</section></main>
+{% endblock %}

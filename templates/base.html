@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0e23">
+  <title>{% block title %}LOSTUDYLA{% endblock %}</title>
+  {% block meta %}<meta name="robots" content="noindex">{% endblock %}
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css', v='3') }}">
+  <script src="{{ url_for('static', filename='js/theme.js', v='3') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js', v='3') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% block body %}{% endblock %}
+</body>
+</html>

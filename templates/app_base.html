@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon, logo %}
+{% block body_class %}app{% endblock %}
+
+{% block body %}
+<a class="skip-link" href="#content">Skip to content</a>
+{% set nav = [
+  ('dashboard', 'Dashboard', 'dashboard', ['dashboard']),
+  ('assignments', 'Assignments', 'tasks', ['assignments', 'edit_assignment']),
+  ('schedule', 'Study schedule', 'schedule', ['schedule', 'edit_session']),
+  ('calendar', 'Weekly planner', 'calendar', ['calendar']),
+  ('pomodoro', 'FocusFlow timer', 'timer', ['pomodoro']),
+  ('progress', 'Progress', 'chart', ['progress']),
+  ('notes', 'Notes', 'notes', ['notes']),
+] %}
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-head">
+    <a class="brand" href="{{ url_for('dashboard') }}">{{ logo() }}<span>LOSTUDYLA</span></a>
+    <button class="icon-btn sidebar-close" type="button" data-nav-close aria-label="Close menu">{{ icon('close') }}</button>
+  </div>
+  <nav aria-label="Main">
+    {% for endpoint, label, symbol, matches in nav %}
+    <a class="nav-link" href="{{ url_for(endpoint) }}" {% if request.endpoint in matches %}aria-current="page"{% endif %}>{{ icon(symbol) }}{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <div class="sidebar-foot">
+    <button class="nav-link" type="button" data-theme-toggle>{{ icon('sun') }}<span data-theme-label>Light mode</span></button>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="nav-link" type="submit">{{ icon('logout') }}Log out</button>
+    </form>
+  </div>
+</aside>
+<div class="scrim" data-nav-close hidden></div>
+
+<div class="shell">
+  <header class="topbar">
+    <button class="icon-btn menu-btn" type="button" data-nav-open aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">{{ icon('menu') }}</button>
+    <div class="topbar-title">
+      <h1>{% block heading %}{% endblock %}</h1>
+      <p>{% block subheading %}{{ today_label }}{% endblock %}</p>
+    </div>
+    <button class="btn btn-quiet search-btn" type="button" data-open="palette">{{ icon('search') }}<span>Jump to</span><kbd>Ctrl K</kbd></button>
+    <button class="btn btn-primary" type="button" data-open="quick-task">{{ icon('plus') }}<span class="hide-sm">New task</span></button>
+    <span class="avatar" title="{{ user_name }}" aria-hidden="true">{{ initials }}</span>
+  </header>
+
+  <main id="content" class="content">
+    {% include "_flash.html" %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<dialog id="quick-task" class="modal" aria-labelledby="quick-task-title">
+  <form method="post" action="{{ url_for('assignments') }}" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+    <div class="modal-head"><h2 id="quick-task-title">New assignment</h2><button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('close') }}</button></div>
+    <label>Title<input name="title" maxlength="160" required></label>
+    <label>Subject<input name="subject" maxlength="100" required></label>
+    <div class="row">
+      <label>Deadline<input type="date" name="deadline" value="{{ today.isoformat() }}" required></label>
+      <label>Priority<select name="priority"><option>Low</option><option selected>Medium</option><option>High</option></select></label>
+    </div>
+    <button class="btn btn-primary" type="submit">Add assignment</button>
+  </form>
+</dialog>
+
+<dialog id="palette" class="modal palette" aria-label="Jump to a page">
+  <input type="search" id="palette-input" placeholder="Where do you want to go?" aria-label="Search pages" autocomplete="off">
+  <ul>
+    {% for endpoint, label, symbol, matches in nav %}
+    <li><a href="{{ url_for(endpoint) }}">{{ icon(symbol) }}{{ label }}</a></li>
+    {% endfor %}
+  </ul>
+</dialog>
+{% endblock %}
