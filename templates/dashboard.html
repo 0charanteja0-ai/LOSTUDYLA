@@ -1,123 +1,129 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b1020">
-  <title>LOSTUDYLA | Dashboard</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='lostudyla-v2.css') }}">
-</head>
-<body class="dashboard-page">
-<div class="layout dashboard-layout">
-  {% include '_sidebar.html' %}
-  <main class="main dashboard-main">
-    <header class="dash-topbar">
+{% extends "app_base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_charts.html" import bar_chart %}
+{% block title %}Dashboard | LOSTUDYLA{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/orbit.js', v='3') }}" defer></script>{% endblock %}
+
+{% block content %}
+<section class="hero-card">
+  <div class="hero-copy">
+    <h2 class="hero-title">{{ greeting }}, {{ first_name }}.</h2>
+    <p>
+      {% if overdue %}<strong>{{ overdue }} overdue</strong> and {% endif %}
+      {% if pending %}<strong>{{ pending }}</strong> open assignment{{ 's' if pending != 1 }}{% if due_today %}, {{ due_today }} due today{% endif %}.{% else %}Nothing pending right now.{% endif %}
+      You have focused for <strong>{{ today_total|duration }}</strong> today.
+    </p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{ url_for('pomodoro') }}">{{ icon('play') }}Start focusing</a>
+      <a class="btn" href="{{ url_for('schedule') }}">{{ icon('plus') }}Plan a session</a>
+    </div>
+    <div class="goal">
+      <div class="ring" style="--p: {{ goal_percent }}"><span>{{ goal_percent }}%</span></div>
       <div>
-        <div class="dash-kicker">YOUR WORKSPACE · {{ weekly_productivity[0]['day'] }} — {{ weekly_productivity[6]['day'] }}</div>
-        <h1>Good to see you, {{ user_name }} <span>✦</span></h1>
-        <p>Here’s your progress and what needs your attention today.</p>
+        <strong>{{ today_total|duration }} of {{ daily_goal|duration }}</strong>
+        <details class="goal-edit">
+          <summary>Change daily goal</summary>
+          <form method="post" action="{{ url_for('daily_goal') }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="next" value="/dashboard">
+            <input type="number" name="minutes" min="10" max="960" value="{{ daily_goal }}" aria-label="Daily goal in minutes" required>
+            <button class="btn" type="submit">Save</button>
+          </form>
+        </details>
       </div>
-      <a class="dash-date" href="{{ url_for('calendar') }}">▦ &nbsp; Weekly planner <span>↗</span></a>
-    </header>
+    </div>
+  </div>
+  <figure class="orbit">
+    <canvas id="orbit" role="img" aria-label="Your pending assignments shown in orbit. Closer to the centre means due sooner."></canvas>
+    <div class="orbit-tip" id="orbit-tip" hidden></div>
+    <figcaption>{% if orbit %}Your deadlines in orbit. The closer a planet, the sooner it is due.{% else %}Add an assignment and it will appear in orbit.{% endif %}</figcaption>
+    <script type="application/json" id="orbit-data">{{ orbit|tojson }}</script>
+  </figure>
+</section>
 
-    {% with messages = get_flashed_messages() %}
-      {% for message in messages %}<div class="message">{{ message }}</div>{% endfor %}
-    {% endwith %}
+<section class="stats" aria-label="Overview">
+  <article class="stat">
+    <span class="stat-icon">{{ icon('tasks') }}</span>
+    <strong>{{ productivity }}%</strong><span>Assignment completion</span>
+    <div class="meter"><i style="width: {{ productivity }}%"></i></div>
+    <small>{{ completed }} done, {{ pending }} pending, {{ total }} total</small>
+  </article>
+  <article class="stat">
+    <span class="stat-icon">{{ icon('timer') }}</span>
+    <strong>{{ today_focus|duration }}</strong><span>Timer focus today</span>
+    <small>{{ today_focus_count }} session{{ 's' if today_focus_count != 1 }} today, {{ total_focus_count }} all time</small>
+  </article>
+  <article class="stat">
+    <span class="stat-icon">{{ icon('flame') }}</span>
+    <strong>{{ streak }} day{{ 's' if streak != 1 }}</strong><span>Study streak</span>
+    <small>{{ week_minutes|duration }} studied this week</small>
+  </article>
+  <article class="stat">
+    <span class="stat-icon">{{ icon('schedule') }}</span>
+    <strong>{{ today_study|duration }}</strong><span>Planned study done today</span>
+    <small>{{ total_study|duration }} planned study and {{ total_focus|duration }} timer focus in total</small>
+  </article>
+</section>
 
-    {% set goal_percentage = (today_study_minutes / 300 * 100)|int %}
-    <section class="dash-hero">
-      <div class="dash-hero-copy">
-        <span class="dash-hero-tag"><i></i> YOUR DAILY MOMENTUM</span>
-        <h2>Make space for<br><em>great work.</em></h2>
-        <p>Every focused session moves you forward. Pick one priority and give it your attention.</p>
-        <div class="dash-hero-actions">
-          <a href="{{ url_for('pomodoro') }}" class="dash-primary">Start focusing <span>→</span></a>
-          <a href="{{ url_for('assignments') }}" class="dash-secondary">＋ Add assignment</a>
-        </div>
-      </div>
-      <div class="dash-goal-card">
-        <div class="dash-goal-heading"><span>DAILY STUDY GOAL</span><span class="dash-goal-status">● TODAY</span></div>
-        <div class="dash-goal-body">
-          <div class="dash-goal-ring" style="--progress:{{ [goal_percentage,100]|min }}%"><div><strong>{{ [goal_percentage,100]|min }}%</strong><small>completed</small></div></div>
-          <div class="dash-goal-numbers"><strong>{{ today_study_minutes // 60 }}h {{ today_study_minutes % 60 }}m</strong><span>of 5 hours</span><div class="dash-goal-track"><i style="width:{{ [goal_percentage,100]|min }}%"></i></div><small>{{ [300-today_study_minutes,0]|max }} min remaining</small></div>
-        </div>
-        <div class="dash-goal-foot"><span>Keep your momentum going.</span><span>✧</span></div>
-      </div>
-      <div class="dash-hero-glow"></div>
-    </section>
+<section class="grid-2">
+  <article class="card">
+    <header class="card-head"><h2>Upcoming deadlines</h2><a href="{{ url_for('assignments') }}">View all</a></header>
+    {% if upcoming %}
+    <ul class="list">
+      {% for item in upcoming %}
+      <li class="row-item">
+        <form method="post" action="{{ url_for('toggle_assignment', assignment_id=item.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next" value="/dashboard">
+          <button class="check" type="submit" aria-label="Mark {{ item.title }} as completed">{{ icon('check') }}</button>
+        </form>
+        <div class="grow"><strong>{{ item.title }}</strong><small>{{ item.subject }}</small></div>
+        <span class="chip {{ 'chip-danger' if item.overdue else 'chip-' ~ item.priority|lower }}">{{ item.due_text }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty"><strong>You're all caught up</strong><p>New assignments will show here.</p><button class="btn" type="button" data-open="quick-task">Add assignment</button></div>
+    {% endif %}
+  </article>
 
-    <div class="dash-section-heading"><div><span>AT A GLANCE</span><h2>Your overview</h2></div><small>Updated with your activity</small></div>
-    <section class="dash-stats">
-      <article class="dash-stat"><div class="dash-stat-top"><span class="dash-stat-icon lavender">▤</span><span class="dash-stat-label">ASSIGNMENTS</span></div><strong>{{ total }}</strong><small>Total tasks in your workspace</small></article>
-      <article class="dash-stat"><div class="dash-stat-top"><span class="dash-stat-icon mint">✓</span><span class="dash-stat-label">COMPLETED</span></div><strong>{{ completed }}</strong><small>Tasks you've finished</small></article>
-      <article class="dash-stat"><div class="dash-stat-top"><span class="dash-stat-icon amber">◷</span><span class="dash-stat-label">PENDING</span></div><strong>{{ pending }}</strong><small>Tasks still in progress</small></article>
-      <article class="dash-stat"><div class="dash-stat-top"><span class="dash-stat-icon blue">↗</span><span class="dash-stat-label">PRODUCTIVITY</span></div><strong>{{ productivity }}<sup>%</sup></strong><small>Assignment completion rate</small></article>
-    </section>
+  <article class="card">
+    <header class="card-head"><h2>Today's study plan</h2><a href="{{ url_for('schedule') }}">Manage</a></header>
+    {% if today_sessions %}
+    <ul class="list">
+      {% for item in today_sessions %}
+      <li class="row-item {{ 'is-done' if item.completed == 1 }}">
+        <form method="post" action="{{ url_for('toggle_session', session_id=item.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next" value="/dashboard">
+          <button class="check {{ 'checked' if item.completed == 1 }}" type="submit" aria-label="{{ 'Mark not completed' if item.completed == 1 else 'Mark completed' }}: {{ item.subject }}">{{ icon('check') }}</button>
+        </form>
+        <div class="grow"><strong>{{ item.subject }}</strong><small>{{ item.start_time }} to {{ item.end_time }}</small></div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty"><strong>No sessions planned today</strong><p>Block out time for one subject.</p><a class="btn" href="{{ url_for('schedule') }}">Plan a session</a></div>
+    {% endif %}
+  </article>
+</section>
 
-    <section class="dash-main-grid">
-      <article class="dash-panel dash-performance">
-        <div class="dash-panel-head"><div><span class="dash-kicker">YOUR CONSISTENCY</span><h2>Weekly productivity</h2><p>Assignments completed each day</p></div><span class="dash-panel-symbol">↗</span></div>
-        <div class="dash-chart">
-          {% for item in weekly_productivity %}
-          <div class="dash-chart-col"><span>{{ item['count'] }}</span><div class="dash-chart-track"><i class="{% if item['is_today'] %}is-today{% endif %}" style="height:{{ item['height'] }}%"></i></div><small>{{ item['day'] }}</small></div>
-          {% endfor %}
-        </div>
-      </article>
-      <article class="dash-panel dash-deadlines">
-        <div class="dash-panel-head"><div><span class="dash-kicker">STAY PREPARED</span><h2>Upcoming deadlines</h2><p>Your next pending assignments</p></div><a href="{{ url_for('assignments') }}">View all ↗</a></div>
-        {% if upcoming_assignments %}
-          <div class="dash-deadline-list">
-          {% for item in upcoming_assignments %}
-            <div class="dash-deadline"><span class="dash-deadline-dot"></span><div><strong>{{ item['title'] }}</strong><small>{{ item['subject'] }} · {{ item['deadline'] }}</small></div><span class="dash-priority">{{ item['priority'] }}</span></div>
-          {% endfor %}
-          </div>
-        {% else %}<div class="dash-empty"><span>✓</span><strong>You're all clear.</strong><small>No upcoming assignments right now.</small></div>{% endif %}
-      </article>
-    </section>
+<section class="grid-2">
+  <article class="card">
+    <header class="card-head"><h2>Study time this week</h2><span class="muted">Minutes per day</span></header>
+    {{ bar_chart(weekly_minutes, 'm') }}
+  </article>
+  <article class="card">
+    <header class="card-head"><h2>Assignments finished this week</h2><span class="muted">Per day</span></header>
+    {{ bar_chart(weekly_done, '') }}
+  </article>
+</section>
 
-    <section class="dash-lower-grid">
-      <article class="dash-panel">
-        <div class="dash-panel-head"><div><span class="dash-kicker">FOCUS TRACKER</span><h2>Your study activity</h2><p>Time invested in learning</p></div><span class="dash-panel-symbol">◷</span></div>
-        <div class="dash-metrics">
-          <div><span>TODAY</span><strong>{{ today_study_minutes // 60 }}h {{ today_study_minutes % 60 }}m</strong></div>
-          <div><span>TOTAL STUDY TIME</span><strong>{{ total_study_minutes // 60 }}h {{ total_study_minutes % 60 }}m</strong></div>
-          <div><span>SESSIONS COMPLETED</span><strong>{{ completed_session_count }}</strong></div>
-        </div>
-        <div class="dash-inline-progress"><div><span>Daily goal progress</span><strong>{{ [goal_percentage,100]|min }}%</strong></div><i><b style="width:{{ [goal_percentage,100]|min }}%"></b></i></div>
-        <a class="dash-panel-link" href="{{ url_for('pomodoro') }}">Open focus timer <span>→</span></a>
-      </article>
-      <article class="dash-panel">
-        <div class="dash-panel-head"><div><span class="dash-kicker">POMODORO SUMMARY</span><h2>Focus sessions</h2><p>Your completed focus sessions</p></div><span class="dash-panel-symbol">✧</span></div>
-        <div class="dash-pomodoro-stats"><div><strong>{{ pomodoro_total|default(0) }}</strong><span>Total sessions</span></div><div><strong>{{ (pomodoro_total_minutes|default(0)) // 60 }}h {{ (pomodoro_total_minutes|default(0)) % 60 }}m</strong><span>Total focus time</span></div><div><strong>{{ pomodoro_today|default(0) }}</strong><span>Today's sessions</span></div></div>
-        <a class="dash-panel-link" href="{{ url_for('pomodoro') }}">Start a session <span>→</span></a>
-      </article>
-    </section>
-
-    <section class="dash-panel dash-study-chart-panel">
-      <div class="dash-panel-head"><div><span class="dash-kicker">BUILD THE HABIT</span><h2>Weekly study hours</h2><p>Your completed study time throughout the week</p></div><span class="dash-panel-symbol">▥</span></div>
-      <div class="dash-chart dash-study-chart">
-        {% for item in weekly_study %}
-        <div class="dash-chart-col"><span>{{ (item['minutes'] / 60)|round(1) }}h</span><div class="dash-chart-track"><i class="{% if item['is_today'] %}is-today{% endif %}" style="height:{{ item['height'] }}%"></i></div><small>{{ item['day'] }}</small></div>
-        {% endfor %}
-      </div>
-    </section>
-
-    <section class="dash-bottom-grid">
-      <article class="dash-panel">
-        <div class="dash-panel-head"><div><span class="dash-kicker">TODAY'S PLAN</span><h2>Study sessions</h2><p>Your planned activities for today</p></div><a href="{{ url_for('schedule') }}">Manage ↗</a></div>
-        {% if today_sessions %}
-          <div class="dash-session-list">{% for item in today_sessions %}<div class="dash-session"><span class="dash-session-icon">◷</span><div><strong>{{ item['subject'] }}</strong><small>{{ item['start_time'] }} – {{ item['end_time'] }}</small></div>{% if item['completed'] == 1 %}<span class="dash-done">✓ Done</span>{% else %}<span class="dash-planned">Planned</span>{% endif %}</div>{% endfor %}</div>
-        {% else %}<div class="dash-empty"><span>＋</span><strong>Plan your learning time</strong><small>Add a study session to organise today.</small><a href="{{ url_for('schedule') }}">Create a schedule →</a></div>{% endif %}
-      </article>
-      <article class="dash-panel dash-quick-panel">
-        <div class="dash-panel-head"><div><span class="dash-kicker">MAKE YOUR NEXT MOVE</span><h2>Quick actions</h2><p>Your essential tools, one click away</p></div></div>
-        <a class="dash-quick-link" href="{{ url_for('assignments') }}"><span class="dash-quick-icon lavender">＋</span><span><strong>Add assignment</strong><small>Capture a task or deadline</small></span><b>→</b></a>
-        <a class="dash-quick-link" href="{{ url_for('schedule') }}"><span class="dash-quick-icon mint">▦</span><span><strong>Plan study session</strong><small>Organise your learning time</small></span><b>→</b></a>
-        <a class="dash-quick-link" href="{{ url_for('notes') }}"><span class="dash-quick-icon blue">✎</span><span><strong>Open study notes</strong><small>Keep important ideas together</small></span><b>→</b></a>
-      </article>
-    </section>
-    <footer class="dash-footer">LOSTUDYLA <span>·</span> Make every study session count.</footer>
-  </main>
-</div>
-</body>
-</html>
+<nav class="quick" aria-label="Quick actions">
+  <a href="{{ url_for('assignments') }}">{{ icon('tasks') }}Manage assignments</a>
+  <a href="{{ url_for('calendar') }}">{{ icon('calendar') }}See the week</a>
+  <a href="{{ url_for('notes') }}">{{ icon('notes') }}Write a note</a>
+  <a href="{{ url_for('progress') }}">{{ icon('chart') }}Review progress</a>
+</nav>
+{% endblock %}

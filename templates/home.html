@@ -1,27 +1,19 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>LOSTUDYLA – Student Productivity and Study Planner</title>
-
+{% extends "public_base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}LOSTUDYLA – Student Productivity and Study Planner{% endblock %}
+{% block meta %}
     <meta name="description" content="LOSTUDYLA helps students manage assignments, organize study schedules and stay focused with a Pomodoro timer. Build better study habits with one productivity platform.">
 
     <meta name="keywords" content="student productivity, study planner, assignment manager, study scheduler, Pomodoro timer, student organizer">
 
     <meta name="author" content="LOSTUDYLA">
     <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#090d1b">
 
     <!-- GOOGLE SEARCH CONSOLE VERIFICATION -->
     <meta name="google-site-verification" content="HTXQ8R54aiFKfYSWrW0sLjHAZxGbNoq0vYcGKx9unRE">
 
     <!-- CANONICAL URL -->
     <link rel="canonical" href="https://lostudyla-zdzq.vercel.app/">
-    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
-
-    <!-- FONTS -->
 
     <!-- OPEN GRAPH: SOCIAL SHARING -->
     <meta property="og:type" content="website">
@@ -38,189 +30,54 @@
     <meta name="twitter:title" content="LOSTUDYLA – Student Productivity Platform">
     <meta name="twitter:description" content="Manage assignments, organize study schedules and stay focused with LOSTUDYLA.">
     <meta name="twitter:image" content="{{ url_for('static', filename='og-image.png', _external=True) }}">
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/orbit.js', v='3') }}" defer></script>{% endblock %}
 
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+{% block main %}
+<main>
+  <section class="landing-hero">
+    <div>
+      <h1>Every deadline in sight. One thing at a time.</h1>
+      <p>LOSTUDYLA keeps your assignments, study plan, focus timer and notes in one calm workspace, so you always know what to do next.</p>
+      <div class="actions">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('signup') }}">Create your free account</a>
+        <a class="btn btn-lg" href="{{ url_for('login') }}">I already have one</a>
+      </div>
+    </div>
+    <figure class="orbit">
+      <canvas id="orbit" role="img" aria-label="Example of assignments orbiting a student. Closer means due sooner."></canvas>
+      <div class="orbit-tip" id="orbit-tip" hidden></div>
+      <figcaption>Example view. Your own deadlines orbit here once you add them.</figcaption>
+      <script type="application/json" id="orbit-data">[
+        {"title":"Lab record","subject":"Example","days":1,"priority":"High","due":"Due tomorrow"},
+        {"title":"Math problem set","subject":"Example","days":4,"priority":"Medium","due":"Due in 4 days"},
+        {"title":"Seminar slides","subject":"Example","days":9,"priority":"Low","due":"Due in 9 days"},
+        {"title":"Project report","subject":"Example","days":18,"priority":"Medium","due":"Due in 18 days"}
+      ]</script>
+    </figure>
+  </section>
 
-        body {
-            font-family: 'DM Sans', sans-serif;
-            color: #f1f3ff;
-            background:
-                radial-gradient(ellipse at 20% 10%, rgba(119,82,239,.18), transparent 40%),
-                #090d1b;
-            min-height: 100vh;
-        }
+  <section class="feature-grid" aria-label="Features">
+    <article class="card feature-wide">{{ icon('timer') }}<h2>A focus timer that survives a refresh</h2><p>Set your own focus and break lengths, link a subject, and every finished session is saved to your account.</p></article>
+    <article class="card">{{ icon('tasks') }}<h2>Assignments</h2><p>Deadlines, priorities and overdue work, sorted for you.</p></article>
+    <article class="card">{{ icon('calendar') }}<h2>Weekly planner</h2><p>Study sessions and due dates on one week view.</p></article>
+    <article class="card">{{ icon('notes') }}<h2>Notes</h2><p>Keep formulas and key ideas searchable by subject.</p></article>
+    <article class="card feature-three">{{ icon('chart') }}<h2>Progress from real work only</h2><p>Streaks, weekly hours and time per subject come from what you actually completed.</p></article>
+  </section>
 
-        nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 24px 8%;
-        }
+  <section class="preview">
+    <h2>Your whole week, on one screen</h2>
+    <p class="muted">The dashboard shows what is due, what you planned and how long you focused. Shown here with sample data.</p>
+    <img src="{{ url_for('static', filename='preview.webp') }}" width="1440" height="1135" loading="lazy" alt="LOSTUDYLA dashboard with sample assignments, a study plan and weekly charts">
+  </section>
 
-        .logo {
-            font: 700 27px 'Space Grotesk', sans-serif;
-            color: white;
-        }
-
-        .logo span { color: #987aff; }
-
-        a { text-decoration: none; }
-
-        .nav-links { display: flex; gap: 22px; align-items: center; }
-
-        .nav-links a { color: #c2cae1; font-size: 14px; }
-
-        .button {
-            display: inline-block;
-            padding: 12px 20px;
-            border-radius: 9px;
-            background: linear-gradient(135deg,#8967ff,#6544e9);
-            color: white !important;
-            font-weight: 700;
-        }
-
-        .hero {
-            max-width: 900px;
-            margin: 90px auto 70px;
-            padding: 0 24px;
-            text-align: center;
-        }
-
-        .tag {
-            color: #a994ff;
-            background: rgba(143,112,255,.11);
-            border: 1px solid rgba(143,112,255,.2);
-            padding: 9px 15px;
-            border-radius: 30px;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 1px;
-        }
-
-        h1 {
-            font: 700 clamp(38px,7vw,66px) 'Space Grotesk',sans-serif;
-            line-height: 1.15;
-            margin: 30px 0 20px;
-        }
-
-        h1 span { color: #987aff; }
-
-        .hero p {
-            color: #a8b1ca;
-            max-width: 650px;
-            margin: auto;
-            line-height: 1.8;
-            font-size: 16px;
-        }
-
-        .actions {
-            margin-top: 32px;
-            display: flex;
-            gap: 14px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        .secondary {
-            border: 1px solid #394362;
-            padding: 12px 20px;
-            border-radius: 9px;
-            color: #e1e5f5;
-            font-weight: 600;
-        }
-
-        .features {
-            max-width: 1050px;
-            margin: 70px auto;
-            padding: 0 24px;
-            display: grid;
-            grid-template-columns: repeat(3,1fr);
-            gap: 20px;
-        }
-
-        .feature {
-            padding: 28px;
-            background: linear-gradient(145deg,#1b2340,#11192f);
-            border: 1px solid #2b3555;
-            border-radius: 17px;
-        }
-
-        .feature h2 {
-            font: 600 19px 'Space Grotesk',sans-serif;
-            margin-bottom: 12px;
-        }
-
-        .feature p {
-            color: #929dbb;
-            font-size: 14px;
-            line-height: 1.7;
-        }
-
-        footer {
-            text-align: center;
-            padding: 30px;
-            color: #65718f;
-            font-size: 12px;
-        }
-
-        @media(max-width:700px) {
-            nav { padding: 20px; }
-            .features { grid-template-columns: 1fr; }
-            .hero { margin-top: 65px; }
-            .nav-links { gap: 12px; }
-        }
-    </style>
-    <link rel="stylesheet" href="{{ url_for('static', filename='lostudyla-v2.css') }}"></head>
-
-<body>
-    <nav>
-        <div class="logo">LO<span>STUDYLA</span></div>
-
-        <div class="nav-links">
-            <a href="{{ url_for('login') }}">Login</a>
-            <a class="button" href="{{ url_for('signup') }}">Get Started</a>
-        </div>
-    </nav>
-
-    <main>
-        <section class="hero">
-            <span class="tag">YOUR PRODUCTIVITY PARTNER</span>
-
-            <h1>Study smarter.<br>Stay <span>focused.</span> Grow.</h1>
-
-            <p>
-                LOSTUDYLA is a student productivity platform that helps
-                you organize assignments, plan study sessions and build
-                consistent study habits with focused work sessions.
-            </p>
-
-            <div class="actions">
-                <a class="button" href="{{ url_for('signup') }}">Create Free Account →</a>
-                <a class="secondary" href="{{ url_for('login') }}">Already have an account?</a>
-            </div>
-        </section>
-
-        <section class="features">
-            <article class="feature">
-                <h2>Assignment Manager</h2>
-                <p>Organize your academic assignments, deadlines and priorities in one place.</p>
-            </article>
-
-            <article class="feature">
-                <h2>Study Scheduler</h2>
-                <p>Plan your study sessions and keep track of your daily learning routine.</p>
-            </article>
-
-            <article class="feature">
-                <h2>Pomodoro Timer</h2>
-                <p>Use focused study sessions to build concentration and productive habits.</p>
-            </article>
-        </section>
-    </main>
-
-    <footer>
-        © 2026 LOSTUDYLA. Stay focused. Keep growing.
-    </footer>
-</body>
-</html>
+  <section class="steps">
+    <h2>How a study day works</h2>
+    <ol>
+      <li><strong>Add what is due</strong><span>It takes a title, a subject and a date.</span></li>
+      <li><strong>Block time for it</strong><span>Plan a session and see it on your week.</span></li>
+      <li><strong>Focus, then check it off</strong><span>Your streak and progress update from that work.</span></li>
+    </ol>
+  </section>
+</main>
+{% endblock %}

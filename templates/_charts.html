@@ -1,0 +1,12 @@
+{% macro bar_chart(items, unit) -%}
+<ol class="chart">
+  {% for item in items %}
+  <li class="{{ 'is-today' if item.is_today }}" title="{{ item.date }}: {{ item.value }}{{ unit }}">
+    <span class="chart-value">{{ item.value or '' }}</span>
+    <span class="chart-track"><i style="height: {{ item.height }}%"></i></span>
+    <span class="chart-label">{{ item.day }}</span>
+    <span class="sr-only">{{ item.date }}: {{ item.value }}{{ unit }}</span>
+  </li>
+  {% endfor %}
+</ol>
+{%- endmacro %}

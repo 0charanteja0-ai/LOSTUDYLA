@@ -1,0 +1,30 @@
+{% extends "app_base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_charts.html" import bar_chart %}
+{% block title %}Progress | LOSTUDYLA{% endblock %}
+{% block heading %}Progress{% endblock %}
+
+{% block content %}
+<section class="stats">
+  <article class="stat"><span class="stat-icon">{{ icon('flame') }}</span><strong>{{ streak }} day{{ 's' if streak != 1 }}</strong><span>Current streak</span><small>Longest: {{ longest }} day{{ 's' if longest != 1 }}</small></article>
+  <article class="stat"><span class="stat-icon">{{ icon('chart') }}</span><strong>{{ fortnight_minutes|duration }}</strong><span>Last 14 days</span></article>
+  <article class="stat"><span class="stat-icon">{{ icon('timer') }}</span><strong>{{ all_minutes|duration }}</strong><span>All study time</span></article>
+  <article class="stat"><span class="stat-icon">{{ icon('tasks') }}</span><strong>{{ completed }} of {{ total }}</strong><span>Assignments completed</span></article>
+</section>
+<article class="card">
+  <header class="card-head"><h2>Study time, last 14 days</h2><span class="muted">Minutes per day</span></header>
+  {{ bar_chart(chart, 'm') }}
+</article>
+<article class="card">
+  <header class="card-head"><h2>Where your time goes</h2><span class="muted">All time, by subject</span></header>
+  {% if subjects %}
+  <ul class="list">
+    {% for item in subjects %}
+    <li class="subject-row"><span>{{ item.name }}</span><div class="meter"><i style="width: {{ item.width }}%"></i></div><strong>{{ item.minutes|duration }}</strong></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty"><strong>No study time yet</strong><p>Finish a focus session and your subjects appear here.</p><a class="btn btn-primary" href="{{ url_for('pomodoro') }}">Start focusing</a></div>
+  {% endif %}
+</article>
+{% endblock %}

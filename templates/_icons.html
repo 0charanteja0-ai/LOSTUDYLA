@@ -1,0 +1,32 @@
+{% macro icon(name) -%}
+<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+{%- if name == 'dashboard' %}<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/>
+{%- elif name == 'tasks' %}<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/>
+{%- elif name == 'schedule' %}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>
+{%- elif name == 'calendar' %}<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>
+{%- elif name == 'timer' %}<circle cx="12" cy="13" r="8"/><path d="M12 13V9M9 2h6M19 6l1.5-1.5"/>
+{%- elif name == 'chart' %}<path d="M4 20V11M10 20V4M16 20v-7M22 20H2"/>
+{%- elif name == 'notes' %}<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>
+{%- elif name == 'plus' %}<path d="M12 5v14M5 12h14"/>
+{%- elif name == 'menu' %}<path d="M4 7h16M4 12h16M4 17h10"/>
+{%- elif name == 'close' %}<path d="M6 6l12 12M18 6 6 18"/>
+{%- elif name == 'search' %}<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>
+{%- elif name == 'sun' %}<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/>
+{%- elif name == 'logout' %}<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>
+{%- elif name == 'play' %}<path d="M8 5v14l11-7z"/>
+{%- elif name == 'pause' %}<path d="M8 5v14M16 5v14"/>
+{%- elif name == 'reset' %}<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.500M4 4v4.500h4.500"/>
+{%- elif name == 'skip' %}<path d="m6 5 10 7-10 7zM19 5v14"/>
+{%- elif name == 'sound' %}<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>
+{%- elif name == 'edit' %}<path d="M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4"/>
+{%- elif name == 'trash' %}<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>
+{%- elif name == 'check' %}<path d="m5 12 5 5 9-10"/>
+{%- elif name == 'left' %}<path d="m15 6-6 6 6 6"/>
+{%- elif name == 'right' %}<path d="m9 6 6 6-6 6"/>
+{%- elif name == 'flame' %}<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-6 2 1 3 2 3 4 1-2 2-5 1-9z"/>
+{%- endif %}</svg>
+{%- endmacro %}
+
+{% macro logo() -%}
+<svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#6b4cf6"/><path fill="#fff" d="M50 17 78 30 50 43 22 30zM18 45q18-8 30 6v32Q34 70 18 76zM82 45q-18-8-30 6v32q14-13 30-7z"/></svg>
+{%- endmacro %}
