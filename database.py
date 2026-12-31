@@ -160,6 +160,16 @@ def create_tables():
                 )
             """)
 
+            cursor.execute("""
+                ALTER TABLE assignments
+                ADD COLUMN IF NOT EXISTS completed_at TEXT DEFAULT NULL
+            """)
+
+            cursor.execute("""
+                ALTER TABLE study_schedule
+                ADD COLUMN IF NOT EXISTS completed_at TEXT DEFAULT NULL
+            """)
+
         connection.commit()
 
     except Exception:
