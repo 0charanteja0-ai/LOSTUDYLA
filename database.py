@@ -1,6 +1,6 @@
 
 import os
-from urllib.parse import urlparse, unquote
+from urllib.parse import urlparse, unquote, parse_qs
 
 import pg8000.dbapi
 from dotenv import load_dotenv
@@ -78,17 +78,47 @@ def get_db_connection():
     if not parsed.hostname or not parsed.username or not parsed.path:
         raise RuntimeError("DATABASE_URL is not a valid PostgreSQL URL.")
 
+    # Neon requires TLS. Only an explicit ?sslmode=disable (local test
+    # databases) turns it off.
+    sslmode = parse_qs(parsed.query).get("sslmode", ["require"])[0]
+
     connection = pg8000.dbapi.connect(
         host=parsed.hostname,
         port=parsed.port or 5432,
         database=unquote(parsed.path.lstrip("/")),
         user=unquote(parsed.username),
         password=unquote(parsed.password or ""),
-        ssl_context=True,
+        ssl_context=None if sslmode == "disable" else True,
         timeout=15
     )
 
     return DictConnection(connection)
+
+
+MIGRATIONS = (
+    """ALTER TABLE users
+       ADD COLUMN IF NOT EXISTS daily_goal_minutes INTEGER NOT NULL DEFAULT 120""",
+    """ALTER TABLE pomodoro_sessions
+       ADD COLUMN IF NOT EXISTS subject TEXT NOT NULL DEFAULT ''""",
+    """ALTER TABLE pomodoro_sessions
+       ADD COLUMN IF NOT EXISTS client_token TEXT DEFAULT NULL""",
+    """CREATE UNIQUE INDEX IF NOT EXISTS pomodoro_user_token_idx
+       ON pomodoro_sessions (user_id, client_token)""",
+    """CREATE INDEX IF NOT EXISTS assignments_user_deadline_idx
+       ON assignments (user_id, deadline)""",
+    """CREATE INDEX IF NOT EXISTS schedule_user_date_idx
+       ON study_schedule (user_id, study_date)""",
+    """CREATE INDEX IF NOT EXISTS notes_user_updated_idx
+       ON study_notes (user_id, updated_at)""",
+    """CREATE INDEX IF NOT EXISTS pomodoro_user_completed_idx
+       ON pomodoro_sessions (user_id, completed_at)""",
+    """CREATE TABLE IF NOT EXISTS login_attempts (
+           attempt_key TEXT NOT NULL,
+           attempted_at TIMESTAMPTZ NOT NULL DEFAULT now()
+       )""",
+    """CREATE INDEX IF NOT EXISTS login_attempts_key_idx
+       ON login_attempts (attempt_key, attempted_at)""",
+)
 
 
 def create_tables():
@@ -96,6 +126,10 @@ def create_tables():
 
     try:
         with connection.cursor() as cursor:
+
+            # Serialise concurrent cold starts so two instances never run
+            # the same DDL at once. Released automatically on commit.
+            cursor.execute("SELECT pg_advisory_xact_lock(724001)")
 
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS users (
@@ -169,6 +203,11 @@ def create_tables():
                 ALTER TABLE study_schedule
                 ADD COLUMN IF NOT EXISTS completed_at TEXT DEFAULT NULL
             """)
+
+            # Additive, repeatable migrations only. Nothing here drops or
+            # rewrites existing data.
+            for statement in MIGRATIONS:
+                cursor.execute(statement)
 
         connection.commit()
 

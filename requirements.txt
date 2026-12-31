@@ -9,3 +9,4 @@ MarkupSafe==3.0.4
 pg8000==1.31.8
 python-dotenv
 Werkzeug==3.1.9
+tzdata
